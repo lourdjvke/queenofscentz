@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Minus, Plus, RotateCcw } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import {
   PerfumeOverlayCanvas,
@@ -39,8 +39,8 @@ export function View360Page() {
           className="absolute inset-0"
         />
 
-        {/* Minimal flat zoom controls for inspecting carved engraving up close */}
-        <div className="fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5 rounded-full bg-white border border-[#E6E6E6] p-1">
+        {/* Minimal flat + / - zoom controls */}
+        <div className="fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1 rounded-full bg-white border border-[#E6E6E6] p-1">
           <button
             type="button"
             onClick={() => {
@@ -49,9 +49,9 @@ export function View360Page() {
               canvasRef.current?.setZoom(next);
             }}
             aria-label="Zoom in"
-            className="spring-press w-8 h-8 rounded-full text-[#161616] inline-flex items-center justify-center hover:bg-[#F5F5F5]"
+            className="spring-press w-9 h-9 rounded-full text-[#161616] inline-flex items-center justify-center hover:bg-[#F5F5F5]"
           >
-            <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+            <Plus className="w-4 h-4" strokeWidth={2.2} />
           </button>
           <button
             type="button"
@@ -61,20 +61,9 @@ export function View360Page() {
               canvasRef.current?.setZoom(next);
             }}
             aria-label="Zoom out"
-            className="spring-press w-8 h-8 rounded-full text-[#161616] inline-flex items-center justify-center hover:bg-[#F5F5F5]"
+            className="spring-press w-9 h-9 rounded-full text-[#161616] inline-flex items-center justify-center hover:bg-[#F5F5F5]"
           >
-            <Minus className="w-3.5 h-3.5" strokeWidth={2.2} />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setZoom(1.0);
-              canvasRef.current?.resetView();
-            }}
-            aria-label="Reset view"
-            className="spring-press w-8 h-8 rounded-full text-[#666666] inline-flex items-center justify-center hover:bg-[#F5F5F5] hover:text-[#161616]"
-          >
-            <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
+            <Minus className="w-4 h-4" strokeWidth={2.2} />
           </button>
         </div>
 
