@@ -10,13 +10,36 @@ interface LiquidCartButtonProps {
 }
 
 /**
- * Picks the currently visible bag target (desktop sidebar bag on lg+, header bag on mobile/tablet).
+ * Picks the best visible bag target:
+ * 1. On desktop (lg+), fly into the fixed sidebar bag icon.
+ * 2. On mobile/tablet, fly into the header bag icon ONLY while it is still visible in the viewport.
+ * 3. Once the user scrolls past the top header bag, fly smoothly into the bottom dock bag icon.
  */
 function findVisibleBagTarget(): HTMLElement | null {
-  const candidates = Array.from(
+  const sidebar = document.querySelector<HTMLElement>('[data-bag-role="sidebar"]');
+  if (sidebar) {
+    const r = sidebar.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) return sidebar;
+  }
+
+  const header = document.querySelector<HTMLElement>('[data-bag-role="header"]');
+  if (header) {
+    const r = header.getBoundingClientRect();
+    const inViewport =
+      r.width > 0 && r.height > 0 && r.bottom > 10 && r.top < window.innerHeight - 10;
+    if (inViewport) return header;
+  }
+
+  const dock = document.querySelector<HTMLElement>('[data-bag-role="dock"]');
+  if (dock) {
+    const r = dock.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) return dock;
+  }
+
+  const fallback = Array.from(
     document.querySelectorAll<HTMLElement>('[data-bag-target="true"]'),
   );
-  for (const el of candidates) {
+  for (const el of fallback) {
     const rect = el.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) return el;
   }

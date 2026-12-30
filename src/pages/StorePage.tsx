@@ -111,6 +111,7 @@ export function StorePage() {
         <Link
           to="/bag"
           data-bag-target="true"
+          data-bag-role="header"
           aria-label={`Shopping bag, ${cartCount} items`}
           className="spring-press relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#ECECEC] inline-flex items-center justify-center shrink-0 hover:bg-[#FAFAFA]"
         >

@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -85,6 +84,7 @@ export function StoreTopBar({
           <Link
             to="/bag"
             data-bag-target="true"
+            data-bag-role="header"
             aria-label={`Shopping bag, ${cartCount} items`}
             className={`spring-press lg:hidden relative w-9 h-9 sm:w-10 sm:h-10 rounded-full inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E142C] ${circleClass}`}
           >
@@ -116,224 +116,145 @@ const DOCK_ITEMS = [
   { to: '/bag', label: 'Bag', icon: ShoppingBag },
 ] as const;
 
-const LIQUID_LEAD_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const LIQUID_TRAIL_EASE = 'cubic-bezier(0.18, 0.9, 0.28, 1)';
+const LIQUID_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const TRAIL_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 /**
  * Mobile & tablet floating bottom liquid dock (`lg:hidden`):
- * - Supports quick tap OR long-press / horizontal drag scrubbing across tabs.
- * - While scrubbing, a viscous SVG gooey crimson pill tracks your finger smoothly in real time
- *   with a trailing droplet neck (zero elastic overshoot or harsh snapping).
- * - Guarantees zero blank / white-on-white initial load flash by applying the solid crimson fill
- *   directly onto the active tab until DOM geometry is measured synchronously in useLayoutEffect.
+ * - 4 equal-width fixed slots eliminate layout jitter, magnetic jumping, and initial blank flashes.
+ * - Pure GPU `transform: translate3d` + `scaleX` (ZERO SVG blur filter thrash, ZERO per-frame React re-renders).
+ * - Long-press or slide horizontally to scrub smoothly across tabs at locked 60–120fps.
+ * - Carries `data-bag-role="dock"` so flying cart droplets land here whenever the header bag scrolls out of view.
  */
 export function FloatingStoreDock() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { cartCount, bagPulseAt } = useStore();
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
+  const visible = DOCK_ITEMS.some((it) => it.to === pathname);
   const routeIdx = Math.max(
     0,
     DOCK_ITEMS.findIndex((it) => it.to === pathname),
   );
 
-  const visible = DOCK_ITEMS.some((it) => it.to === pathname);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const displayIdx = hoveredIdx ?? routeIdx;
 
-  const [scrubIdx, setScrubIdx] = useState<number | null>(null);
-  const [isScrubbing, setIsScrubbing] = useState(false);
-  const displayIdx = scrubIdx ?? routeIdx;
+  // Direct DOM refs — scrubbing mutates GPU transform without triggering React re-renders
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const leadRef = useRef<HTMLSpanElement | null>(null);
+  const trailRef = useRef<HTMLSpanElement | null>(null);
 
-  // Measured geometry for each item + active/trailing pill rects
-  const rectsRef = useRef<Array<{ left: number; width: number }>>([]);
-  const [pillRect, setPillRect] = useState({ left: 0, width: 92, ready: false });
-  const [trailRect, setTrailRect] = useState({ left: 0, width: 92 });
-  const [animateLiquid, setAnimateLiquid] = useState(false);
-
-  // Drag / long-press tracking refs
-  const pointerDownRef = useRef(false);
   const pointerIdRef = useRef<number | null>(null);
+  const pointerDownRef = useRef(false);
+  const scrubbingRef = useRef(false);
+  const suppressClickRef = useRef(false);
   const startXRef = useRef(0);
   const holdTimerRef = useRef<number | null>(null);
-  const scrubActiveRef = useRef(false);
-  const suppressClickRef = useRef(false);
-  const scrubIdxRef = useRef<number | null>(null);
-  const targetLeftRef = useRef(0);
-  const targetWidthRef = useRef(92);
-  const leadLeftRef = useRef(0);
-  const leadWidthRef = useRef(92);
-  const trailLeftRef = useRef(0);
-  const trailWidthRef = useRef(92);
+  const hoveredIdxRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
-  const trailTimerRef = useRef<number | null>(null);
-  const hasSnappedRef = useRef(false);
 
-  const measureAll = () => {
-    const parent = containerRef.current;
-    if (!parent) return;
-    const pBox = parent.getBoundingClientRect();
-    if (pBox.width === 0) return;
+  // Normalized track progress [0 .. count - 1]
+  const targetPosRef = useRef(routeIdx);
+  const leadPosRef = useRef(routeIdx);
+  const trailPosRef = useRef(routeIdx);
+  const lastVelRef = useRef(0);
 
-    const nextRects = itemRefs.current.map((el) => {
-      if (!el) return { left: 0, width: 48 };
-      const b = el.getBoundingClientRect();
-      return { left: b.left - pBox.left, width: b.width };
-    });
-    rectsRef.current = nextRects;
-
-    const active = nextRects[displayIdx];
-    if (!active || active.width === 0) return;
-
-    if (!hasSnappedRef.current) {
-      hasSnappedRef.current = true;
-      leadLeftRef.current = active.left;
-      leadWidthRef.current = active.width;
-      trailLeftRef.current = active.left;
-      trailWidthRef.current = active.width;
-      setPillRect({ ...active, ready: true });
-      setTrailRect(active);
-      window.requestAnimationFrame(() => setAnimateLiquid(true));
-      return;
+  const applyPillTransforms = (leadPos: number, trailPos: number, stretch = 0) => {
+    if (leadRef.current) {
+      const sx = 1 + Math.min(0.22, Math.abs(stretch) * 0.65);
+      leadRef.current.style.transform = `translate3d(${leadPos * 100}%, 0, 0) scaleX(${sx.toFixed(3)})`;
     }
-
-    if (!scrubActiveRef.current) {
-      leadLeftRef.current = active.left;
-      leadWidthRef.current = active.width;
-      setPillRect({ ...active, ready: true });
-      if (trailTimerRef.current !== null) {
-        window.clearTimeout(trailTimerRef.current);
-      }
-      trailTimerRef.current = window.setTimeout(() => {
-        trailLeftRef.current = active.left;
-        trailWidthRef.current = active.width;
-        setTrailRect(active);
-        trailTimerRef.current = null;
-      }, 65);
+    if (trailRef.current) {
+      const bridgeStretch = 1 + Math.min(0.45, Math.abs(leadPos - trailPos) * 0.55);
+      trailRef.current.style.transform = `translate3d(${trailPos * 100}%, 0, 0) scaleX(${bridgeStretch.toFixed(3)})`;
     }
   };
 
-  useLayoutEffect(() => {
-    if (!visible) return;
-    measureAll();
-    const raf = window.requestAnimationFrame(measureAll);
-    const t1 = window.setTimeout(measureAll, 140);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(t1);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [displayIdx, pathname, visible]);
+  // Sync pill position cleanly whenever route changes while not scrubbing
+  useEffect(() => {
+    if (!visible || scrubbingRef.current) return;
+    targetPosRef.current = routeIdx;
+    leadPosRef.current = routeIdx;
+    trailPosRef.current = routeIdx;
+    if (leadRef.current) {
+      leadRef.current.style.transition = `transform 360ms ${LIQUID_EASE}`;
+      leadRef.current.style.transform = `translate3d(${routeIdx * 100}%, 0, 0) scaleX(1)`;
+    }
+    if (trailRef.current) {
+      trailRef.current.style.transition = `transform 460ms ${TRAIL_EASE}`;
+      trailRef.current.style.transform = `translate3d(${routeIdx * 100}%, 0, 0) scaleX(1)`;
+    }
+  }, [routeIdx, visible]);
 
   useEffect(() => {
-    const onResize = () => measureAll();
-    window.addEventListener('resize', onResize);
     return () => {
-      window.removeEventListener('resize', onResize);
-      if (trailTimerRef.current !== null) window.clearTimeout(trailTimerRef.current);
       if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [displayIdx]);
+  }, []);
 
-  useEffect(() => {
-    if (!visible) {
-      hasSnappedRef.current = false;
-      setAnimateLiquid(false);
-      setPillRect((prev) => ({ ...prev, ready: false }));
-      setScrubIdx(null);
-      setIsScrubbing(false);
-      scrubActiveRef.current = false;
-    }
-  }, [visible]);
-
-  const stopScrubLoop = () => {
+  const stopLoop = () => {
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
   };
 
-  const runScrubLoop = () => {
-    const leadK = 0.28;
-    const trailK = 0.13;
-    leadLeftRef.current += (targetLeftRef.current - leadLeftRef.current) * leadK;
-    leadWidthRef.current += (targetWidthRef.current - leadWidthRef.current) * leadK;
-    trailLeftRef.current += (targetLeftRef.current - trailLeftRef.current) * trailK;
-    trailWidthRef.current += (targetWidthRef.current - trailWidthRef.current) * trailK;
+  const scrubLoop = () => {
+    const prevLead = leadPosRef.current;
+    // Silky damped viscous tracking (zero overshoot/bounce)
+    leadPosRef.current += (targetPosRef.current - leadPosRef.current) * 0.34;
+    trailPosRef.current += (targetPosRef.current - trailPosRef.current) * 0.16;
+    const vel = leadPosRef.current - prevLead;
+    lastVelRef.current = vel;
 
-    setPillRect({
-      left: leadLeftRef.current,
-      width: leadWidthRef.current,
-      ready: true,
-    });
-    setTrailRect({
-      left: trailLeftRef.current,
-      width: trailWidthRef.current,
-    });
+    applyPillTransforms(leadPosRef.current, trailPosRef.current, vel);
 
-    if (scrubActiveRef.current) {
-      rafRef.current = window.requestAnimationFrame(runScrubLoop);
+    if (scrubbingRef.current) {
+      rafRef.current = window.requestAnimationFrame(scrubLoop);
     } else {
       rafRef.current = null;
     }
   };
 
-  const updateScrubFromClientX = (clientX: number) => {
-    const parent = containerRef.current;
-    if (!parent) return;
-    const pBox = parent.getBoundingClientRect();
-    const localX = Math.max(0, Math.min(pBox.width, clientX - pBox.left));
+  const updateTargetFromClientX = (clientX: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const slotW = rect.width / DOCK_ITEMS.length;
+    if (slotW <= 0) return;
 
-    // Find closest tab center so seeking feels continuous and forgiving
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    itemRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      const b = el.getBoundingClientRect();
-      const center = b.left - pBox.left + b.width * 0.5;
-      const d = Math.abs(localX - center);
-      if (d < bestDist) {
-        bestDist = d;
-        bestIdx = idx;
-      }
-    });
+    const raw = (clientX - rect.left - slotW * 0.5) / slotW;
+    const clamped = Math.max(0, Math.min(DOCK_ITEMS.length - 1, raw));
+    targetPosRef.current = clamped;
 
-    const hoveredRect = rectsRef.current[bestIdx];
-    const pillW = Math.max(66, hoveredRect?.width ?? 88);
-    // Keep the viscous pill centered on the user's finger clamped cleanly inside the dock track
-    const clampedLeft = Math.max(0, Math.min(pBox.width - pillW, localX - pillW * 0.5));
-    targetLeftRef.current = clampedLeft;
-    targetWidthRef.current = pillW;
-
-    if (bestIdx !== scrubIdxRef.current) {
-      scrubIdxRef.current = bestIdx;
-      setScrubIdx(bestIdx);
+    const nearest = Math.round(clamped);
+    if (nearest !== hoveredIdxRef.current) {
+      hoveredIdxRef.current = nearest;
+      setHoveredIdx(nearest);
     }
   };
 
   const beginScrub = (clientX: number, targetEl: HTMLElement) => {
-    if (scrubActiveRef.current) return;
-    scrubActiveRef.current = true;
+    if (scrubbingRef.current) return;
+    scrubbingRef.current = true;
     suppressClickRef.current = true;
-    setIsScrubbing(true);
-    setAnimateLiquid(false);
-    if (trailTimerRef.current !== null) {
-      window.clearTimeout(trailTimerRef.current);
-      trailTimerRef.current = null;
-    }
+
+    if (leadRef.current) leadRef.current.style.transition = 'none';
+    if (trailRef.current) trailRef.current.style.transition = 'none';
+
     if (pointerIdRef.current !== null) {
       try {
         targetEl.setPointerCapture(pointerIdRef.current);
       } catch {
-        // ignore if already captured or released
+        // ignore capture errors
       }
     }
-    measureAll();
-    updateScrubFromClientX(clientX);
+
+    updateTargetFromClientX(clientX);
     if (rafRef.current === null) {
-      rafRef.current = window.requestAnimationFrame(runScrubLoop);
+      rafRef.current = window.requestAnimationFrame(scrubLoop);
     }
   };
 
@@ -344,21 +265,20 @@ export function FloatingStoreDock() {
     startXRef.current = e.clientX;
     suppressClickRef.current = false;
 
-    const currentTarget = e.currentTarget;
+    const el = e.currentTarget;
     if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
-    // Long-press (170ms) smoothly enters liquid scrubbing mode even before sliding
     holdTimerRef.current = window.setTimeout(() => {
       holdTimerRef.current = null;
       if (pointerDownRef.current) {
-        beginScrub(startXRef.current, currentTarget);
+        beginScrub(startXRef.current, el);
       }
-    }, 170);
+    }, 150);
   };
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!pointerDownRef.current) return;
     const dx = Math.abs(e.clientX - startXRef.current);
-    if (!scrubActiveRef.current && dx > 7) {
+    if (!scrubbingRef.current && dx > 6) {
       if (holdTimerRef.current !== null) {
         window.clearTimeout(holdTimerRef.current);
         holdTimerRef.current = null;
@@ -366,13 +286,12 @@ export function FloatingStoreDock() {
       beginScrub(e.clientX, e.currentTarget);
       return;
     }
-    if (scrubActiveRef.current) {
-      e.preventDefault();
-      updateScrubFromClientX(e.clientX);
+    if (scrubbingRef.current) {
+      updateTargetFromClientX(e.clientX);
     }
   };
 
-  const finishPointer = () => {
+  const finishScrub = () => {
     if (holdTimerRef.current !== null) {
       window.clearTimeout(holdTimerRef.current);
       holdTimerRef.current = null;
@@ -380,29 +299,34 @@ export function FloatingStoreDock() {
     pointerDownRef.current = false;
     pointerIdRef.current = null;
 
-    if (!scrubActiveRef.current) return;
-    scrubActiveRef.current = false;
-    stopScrubLoop();
-    setIsScrubbing(false);
-    setAnimateLiquid(true);
+    if (!scrubbingRef.current) return;
+    scrubbingRef.current = false;
+    stopLoop();
 
-    const chosen = scrubIdxRef.current;
-    scrubIdxRef.current = null;
-    setScrubIdx(null);
+    const chosen = hoveredIdxRef.current ?? routeIdx;
+    hoveredIdxRef.current = null;
+    setHoveredIdx(null);
 
-    if (chosen !== null && DOCK_ITEMS[chosen]) {
-      const targetRoute = DOCK_ITEMS[chosen].to;
-      if (targetRoute !== pathname) {
-        navigate(targetRoute);
-      } else {
-        window.requestAnimationFrame(measureAll);
-      }
-    } else {
-      window.requestAnimationFrame(measureAll);
+    targetPosRef.current = chosen;
+    leadPosRef.current = chosen;
+    trailPosRef.current = chosen;
+    if (leadRef.current) {
+      leadRef.current.style.transition = `transform 300ms ${LIQUID_EASE}`;
+      leadRef.current.style.transform = `translate3d(${chosen * 100}%, 0, 0) scaleX(1)`;
     }
+    if (trailRef.current) {
+      trailRef.current.style.transition = `transform 380ms ${TRAIL_EASE}`;
+      trailRef.current.style.transform = `translate3d(${chosen * 100}%, 0, 0) scaleX(1)`;
+    }
+
+    const nextRoute = DOCK_ITEMS[chosen]?.to;
+    if (nextRoute && nextRoute !== pathname) {
+      navigate(nextRoute);
+    }
+
     window.setTimeout(() => {
       suppressClickRef.current = false;
-    }, 80);
+    }, 90);
   };
 
   if (!visible) return null;
@@ -411,82 +335,46 @@ export function FloatingStoreDock() {
     <nav
       aria-label="Store navigation dock"
       onContextMenu={(e) => e.preventDefault()}
-      className="lg:hidden fixed bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full bg-white border border-[#E6E6E6] p-1.5 sm:p-2 touch-none select-none"
+      className="lg:hidden fixed bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full bg-white border border-[#E6E6E6] p-1.5 select-none touch-none"
     >
-      {/* Inline SVG gooey metaball filter strictly on the liquid pill background layer */}
-      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
-        <defs>
-          <filter
-            id="dock-liquid-goo"
-            x="-20%"
-            y="-50%"
-            width="140%"
-            height="200%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
-            <feColorMatrix
-              in="blur"
-              mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
-              result="goo"
-            />
-            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-          </filter>
-        </defs>
-      </svg>
-
       <div
-        ref={containerRef}
+        ref={trackRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={finishPointer}
-        onPointerCancel={finishPointer}
-        className="relative flex items-center gap-1 touch-none select-none"
+        onPointerUp={finishScrub}
+        onPointerCancel={finishScrub}
+        className="relative grid grid-cols-4 w-[284px] sm:w-[328px] touch-none select-none"
       >
-        {/* Flowing non-elastic viscous liquid metaball layer behind icons/text */}
-        {pillRect.ready && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-visible"
-            style={{ filter: 'url(#dock-liquid-goo)' }}
-          >
-            <span
-              className="absolute top-0 bottom-0 rounded-full bg-[#9E142C]"
-              style={{
-                left: `${pillRect.left}px`,
-                width: `${pillRect.width}px`,
-                transform: isScrubbing ? 'scaleY(1.04)' : 'scaleY(1)',
-                transition: animateLiquid
-                  ? `left 380ms ${LIQUID_LEAD_EASE}, width 340ms ${LIQUID_LEAD_EASE}, transform 220ms ${LIQUID_LEAD_EASE}`
-                  : 'transform 180ms ease',
-              }}
-            />
-            <span
-              className="absolute top-[5px] bottom-[5px] rounded-full bg-[#9E142C]"
-              style={{
-                left: `${trailRect.left + 4}px`,
-                width: `${Math.max(26, trailRect.width - 8)}px`,
-                transition: animateLiquid
-                  ? `left 520ms ${LIQUID_TRAIL_EASE}, width 460ms ${LIQUID_TRAIL_EASE}`
-                  : 'none',
-              }}
-            />
-          </div>
-        )}
+        {/* Trailing soft viscous liquid droplet (GPU transform only) */}
+        <span
+          ref={trailRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1 bottom-1 left-0 w-1/4 rounded-full bg-[#9E142C]/28 will-change-transform"
+          style={{
+            transform: `translate3d(${routeIdx * 100}%, 0, 0) scaleX(1)`,
+          }}
+        />
+        {/* Crisp lead solid crimson capsule (GPU transform only, ready on frame 0!) */}
+        <span
+          ref={leadRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-full bg-[#9E142C] will-change-transform"
+          style={{
+            transform: `translate3d(${routeIdx * 100}%, 0, 0) scaleX(1)`,
+          }}
+        />
 
         {DOCK_ITEMS.map((item, idx) => {
           const Icon = item.icon;
           const active = idx === displayIdx;
-          const showFallbackBg = active && !pillRect.ready;
+          const isBag = item.to === '/bag';
           return (
             <Link
               key={item.to}
-              ref={(el) => {
-                itemRefs.current[idx] = el;
-              }}
               to={item.to}
               draggable={false}
+              data-bag-target={isBag ? 'true' : undefined}
+              data-bag-role={isBag ? 'dock' : undefined}
               onClick={(e) => {
                 if (suppressClickRef.current) {
                   e.preventDefault();
@@ -494,40 +382,37 @@ export function FloatingStoreDock() {
               }}
               aria-label={item.label}
               aria-current={idx === routeIdx ? 'page' : undefined}
-              className={`relative z-10 h-11 sm:h-12 rounded-full inline-flex items-center justify-center shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E142C] select-none ${
-                active
-                  ? `px-4 sm:px-5 text-white ${showFallbackBg ? 'bg-[#9E142C]' : ''}`
-                  : 'w-11 sm:w-12 text-[#666666] hover:text-[#161616]'
+              className={`relative z-10 h-[50px] sm:h-[52px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E142C] select-none ${
+                active ? 'text-white' : 'text-[#666666]'
               }`}
             >
               <span
-                key={item.to === '/bag' ? bagPulseAt : undefined}
-                className={`inline-flex items-center justify-center ${
-                  item.to === '/bag' && bagPulseAt ? 'bag-badge-pop' : ''
+                key={isBag ? bagPulseAt : undefined}
+                className={`relative inline-flex items-center justify-center ${
+                  isBag && bagPulseAt ? 'bag-badge-pop' : ''
                 }`}
               >
                 <Icon
-                  className={`w-[18px] h-[18px] sm:w-[19px] sm:h-[19px] shrink-0 ${
+                  className={`w-[18px] h-[18px] shrink-0 ${
                     active && item.icon === Heart ? 'fill-white' : ''
                   }`}
-                  strokeWidth={1.95}
+                  strokeWidth={active ? 2.1 : 1.85}
                 />
+                {isBag && cartCount > 0 && (
+                  <span
+                    className={`absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-semibold tabular-nums inline-flex items-center justify-center ${
+                      active
+                        ? 'bg-white text-[#9E142C]'
+                        : 'bg-[#9E142C] text-white'
+                    }`}
+                  >
+                    {cartCount}
+                  </span>
+                )}
               </span>
-              <span
-                className="dock-label text-[12.5px] sm:text-[13px] font-semibold"
-                style={{
-                  maxWidth: active ? '88px' : '0px',
-                  opacity: active ? 1 : 0,
-                  marginLeft: active ? '7px' : '0px',
-                }}
-              >
+              <span className="text-[10px] font-semibold leading-none tracking-tight">
                 {item.label}
               </span>
-              {!active && item.to === '/bag' && cartCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#9E142C] text-white text-[9px] font-semibold tabular-nums inline-flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
             </Link>
           );
         })}
@@ -538,70 +423,17 @@ export function FloatingStoreDock() {
 
 /**
  * Responsive fixed desktop left side navigation (`hidden lg:flex`):
- * Clean flat vertical rail with smooth non-elastic liquid indicator flowing between tabs,
- * zero blank initial load flash, and live shopping bag droplet target.
+ * Pure GPU translateY indicator (instant frame-0 readiness, zero layout jitter or flash).
  */
 export function DesktopSideNav() {
   const { pathname } = useLocation();
   const { cartCount, bagPulseAt } = useStore();
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
-  const hasSnappedRef = useRef(false);
-  const trailTimerRef = useRef<number | null>(null);
 
   const visible = DOCK_ITEMS.some((it) => it.to === pathname);
   const activeIdx = Math.max(
     0,
     DOCK_ITEMS.findIndex((it) => it.to === pathname),
   );
-
-  const [pill, setPill] = useState({ top: 0, height: 46, ready: false });
-  const [trail, setTrail] = useState({ top: 0, height: 46 });
-  const [animate, setAnimate] = useState(false);
-
-  const measure = () => {
-    const parent = listRef.current;
-    const el = itemRefs.current[activeIdx];
-    if (!parent || !el) return;
-    const pBox = parent.getBoundingClientRect();
-    const eBox = el.getBoundingClientRect();
-    if (eBox.height === 0) return;
-
-    const next = { top: eBox.top - pBox.top, height: eBox.height };
-    if (!hasSnappedRef.current) {
-      hasSnappedRef.current = true;
-      setPill({ ...next, ready: true });
-      setTrail(next);
-      window.requestAnimationFrame(() => setAnimate(true));
-      return;
-    }
-
-    setPill({ ...next, ready: true });
-    if (trailTimerRef.current !== null) window.clearTimeout(trailTimerRef.current);
-    trailTimerRef.current = window.setTimeout(() => {
-      setTrail(next);
-      trailTimerRef.current = null;
-    }, 65);
-  };
-
-  useLayoutEffect(() => {
-    if (!visible) return;
-    measure();
-    const raf = window.requestAnimationFrame(measure);
-    return () => window.cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeIdx, visible]);
-
-  useEffect(() => {
-    if (!visible) {
-      hasSnappedRef.current = false;
-      setAnimate(false);
-      setPill((p) => ({ ...p, ready: false }));
-    }
-    return () => {
-      if (trailTimerRef.current !== null) window.clearTimeout(trailTimerRef.current);
-    };
-  }, [visible]);
 
   if (!visible) return null;
 
@@ -618,50 +450,32 @@ export function DesktopSideNav() {
           Scentz
         </Link>
 
-        <div ref={listRef} className="relative flex flex-col gap-1.5">
-          {pill.ready && (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <span
-                className="absolute inset-x-0 rounded-full bg-[#9E142C]"
-                style={{
-                  top: `${pill.top}px`,
-                  height: `${pill.height}px`,
-                  transition: animate
-                    ? `top 360ms ${LIQUID_LEAD_EASE}, height 320ms ${LIQUID_LEAD_EASE}`
-                    : 'none',
-                }}
-              />
-              <span
-                className="absolute left-2 right-2 rounded-full bg-[#9E142C]/35"
-                style={{
-                  top: `${trail.top + 3}px`,
-                  height: `${Math.max(20, trail.height - 6)}px`,
-                  transition: animate
-                    ? `top 500ms ${LIQUID_TRAIL_EASE}, height 440ms ${LIQUID_TRAIL_EASE}`
-                    : 'none',
-                }}
-              />
-            </div>
-          )}
+        <div className="relative grid grid-rows-4 gap-1.5">
+          {/* Pure GPU translateY active pill — never blanks or lags */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 right-0 top-0 h-11 rounded-full bg-[#9E142C] will-change-transform"
+            style={{
+              transform: `translate3d(0, calc(${activeIdx} * (100% + 6px)), 0)`,
+              transition: `transform 320ms ${LIQUID_EASE}`,
+            }}
+          />
 
           {DOCK_ITEMS.map((item, idx) => {
             const Icon = item.icon;
             const active = idx === activeIdx;
-            const showFallbackBg = active && !pill.ready;
             const isBag = item.to === '/bag';
             return (
               <Link
                 key={item.to}
-                ref={(el) => {
-                  itemRefs.current[idx] = el;
-                }}
                 to={item.to}
                 data-bag-target={isBag ? 'true' : undefined}
+                data-bag-role={isBag ? 'sidebar' : undefined}
                 aria-current={active ? 'page' : undefined}
                 className={`relative z-10 h-11 px-4 rounded-full flex items-center justify-between gap-3 text-[14px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E142C] ${
                   active
-                    ? `text-white ${showFallbackBg ? 'bg-[#9E142C]' : ''}`
-                    : 'text-[#555555] hover:text-[#161616] hover:bg-[#F5F5F5]'
+                    ? 'text-white'
+                    : 'text-[#555555] hover:text-[#161616] hover:bg-[#F5F5F5]/70'
                 }`}
               >
                 <span className="flex items-center gap-3">
