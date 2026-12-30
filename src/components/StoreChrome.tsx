@@ -55,7 +55,7 @@ export function StoreTopBar({
             to="/"
             className="whitespace-nowrap shrink-0 font-[family-name:var(--font-display)] text-[24px] font-semibold tracking-tight text-[#161616]"
           >
-            Jácobs
+            Scentz
           </Link>
         )}
       </div>

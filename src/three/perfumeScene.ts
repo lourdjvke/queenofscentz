@@ -3,7 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { getPerfumeBySlug, type PerfumeProduct } from '../data/perfumes';
 import type { SimulationConfig } from '../physics/types';
-import { buildProductBottle3D } from './bottleModels';
+import { buildProductBottle3D, resolveEngravingStyle } from './bottleModels';
 import {
   BOTTLE_BODY_R,
   BOTTLE_BODY_TOP_Y,
@@ -17,13 +17,17 @@ import { createBasaltRockPedestal } from './rockPedestal';
 import { createSculptedPetalGeometry } from './petalGeometry';
 import {
   createContactShadowTexture,
-  createPerfumeLabelTexture,
+  createEngravingMaps,
   createPetalTexture,
 } from './textures';
 import { clankAudio } from '../utils/clankAudio';
 
 type PetalState = 'falling' | 'floor' | 'bottle';
 export type PerfumeSceneMode = 'entrance' | 'showcase' | 'camera-rock' | 'view-360';
+export type PerfumeDragMode = 'auto' | 'environment' | 'bottle';
+
+const ZOOM_MIN = 0.52;
+const ZOOM_MAX = 3.2;
 
 interface Petal3D {
   state: PetalState;
@@ -111,9 +115,11 @@ export class PerfumeSceneController {
   private lastDragTiltSpeedZ = 0;
   private lastDragTiltSpeedX = 0;
 
-  // Smooth zoom & 360° orbit camera state for camera-rock environment exploration
+  // Smooth zoom & 360° orbit camera state with zero dead zones
   private zoomFactor = 1.0;
   private targetZoomFactor = 1.0;
+  private lastNotifiedZoom = 1.0;
+  private dragMode: PerfumeDragMode = 'auto';
   private envAzimuth = 0;
   private targetEnvAzimuth = 0;
   private envAzimuthVel = 0;
@@ -123,6 +129,7 @@ export class PerfumeSceneController {
   private raycaster = new THREE.Raycaster();
   private activePointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
+  private onZoomChange?: (zoom: number) => void;
 
   // Expressive rubbery spring scale per bottle size (S / M / L / XL / XXL)
   private bottleScaleX = 1.0;
@@ -200,6 +207,7 @@ export class PerfumeSceneController {
       product?: PerfumeProduct;
       reducedMotion?: boolean;
       onReady?: () => void;
+      onZoomChange?: (zoom: number) => void;
     },
   ) {
     this.container = container;
@@ -208,6 +216,7 @@ export class PerfumeSceneController {
     this.product = options?.product ?? getPerfumeBySlug('yours-truly');
     this.reducedMotion = options?.reducedMotion ?? false;
     this.onReady = options?.onReady;
+    this.onZoomChange = options?.onZoomChange;
 
     this.isSoftwareGl = (() => {
       const probe = document.createElement('canvas');
@@ -505,14 +514,31 @@ export class PerfumeSceneController {
     this.scaleVz += kick * 0.45;
   }
 
+  public setDragMode(mode: PerfumeDragMode): void {
+    this.dragMode = mode;
+  }
+
+  public resetView(): void {
+    this.targetZoomFactor = 1.0;
+    this.targetEnvAzimuth = 0;
+    this.envAzimuthVel = 0;
+    this.targetEnvPolar = 0.14;
+    this.targetUserYaw = 0;
+    this.userYawVel = 0;
+    this.targetUserPitch = 0;
+    this.onZoomChange?.(1.0);
+  }
+
   public zoomBy(delta: number): void {
-    if (this.mode !== 'camera-rock') return;
-    this.targetZoomFactor = clamp(this.targetZoomFactor + delta, 0.72, 2.35);
+    if (this.mode === 'entrance') return;
+    this.targetZoomFactor = clamp(this.targetZoomFactor + delta, ZOOM_MIN, ZOOM_MAX);
+    this.onZoomChange?.(this.targetZoomFactor);
   }
 
   public setZoom(value: number): void {
-    if (this.mode !== 'camera-rock') return;
-    this.targetZoomFactor = clamp(value, 0.72, 2.35);
+    if (this.mode === 'entrance') return;
+    this.targetZoomFactor = clamp(value, ZOOM_MIN, ZOOM_MAX);
+    this.lastNotifiedZoom = this.targetZoomFactor;
   }
 
   public setReducedMotion(reduced: boolean): void {
@@ -574,22 +600,29 @@ export class PerfumeSceneController {
         this.bottlePivot.add(built.group);
         this.bottleLoaded = true;
 
-        // Re-stamp label once Cormorant Garamond is loaded for razor-sharp luxury serif type
+        // Re-stamp direct-to-glass engraving once Cormorant Garamond is loaded for razor-sharp carved serif type
         if (built.labelMaterial && typeof document !== 'undefined' && document.fonts?.ready) {
           const matRef = built.labelMaterial;
           document.fonts.ready.then(() => {
             if (this.disposed || this.bottleModel !== built.group) return;
-            const freshTex = createPerfumeLabelTexture(maxAniso, {
+            const style = resolveEngravingStyle(product);
+            const freshMaps = createEngravingMaps(maxAniso, {
               brand: product.brand,
               title: product.name,
               subtitle: product.concentration.toUpperCase(),
-              bg: product.finish.labelBg,
-              textColor: product.finish.labelText,
-              accentColor: product.finish.labelAccent,
-              borderColor: product.finish.labelBorder,
+              inkColor: style.inkColor,
+              accentColor: style.accentColor,
+              borderColor: style.borderColor,
+              isDarkBottle: style.isDarkBottle,
             });
-            this.bottleDisposables.push(freshTex);
-            matRef.map = freshTex;
+            this.bottleDisposables.push(
+              freshMaps.colorMap,
+              freshMaps.bumpMap,
+              freshMaps.roughnessMap,
+            );
+            matRef.map = freshMaps.colorMap;
+            matRef.bumpMap = freshMaps.bumpMap;
+            matRef.roughnessMap = freshMaps.roughnessMap;
             matRef.needsUpdate = true;
           });
         }
@@ -781,9 +814,15 @@ export class PerfumeSceneController {
   }
 
   private handleWheel(e: WheelEvent): void {
-    if (this.mode !== 'camera-rock') return;
+    if (this.mode === 'entrance') return;
     e.preventDefault();
-    this.targetZoomFactor = clamp(this.targetZoomFactor + e.deltaY * 0.0014, 0.72, 2.35);
+    const normDelta = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaY;
+    this.targetZoomFactor = clamp(
+      this.targetZoomFactor + normDelta * 0.0018,
+      ZOOM_MIN,
+      ZOOM_MAX,
+    );
+    this.onZoomChange?.(this.targetZoomFactor);
   }
 
   private handlePointerDown(e: PointerEvent): void {
@@ -805,17 +844,23 @@ export class PerfumeSceneController {
     this.lastDragTiltSpeedX = 0;
     if (this.mode === 'camera-rock') {
       clankAudio.unlock();
-      // Raycast to decide whether dragging interacts with the BOTTLE or orbits the ENVIRONMENT in 3D!
-      const rect = this.renderer.domElement.getBoundingClientRect();
-      const ndc = new THREE.Vector2(
-        ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
-        -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
-      );
-      this.raycaster.setFromCamera(ndc, this.camera);
-      const hits = this.bottleModel
-        ? this.raycaster.intersectObject(this.bottleModel, true)
-        : [];
-      this.dragTarget = hits.length > 0 ? 'bottle' : 'environment';
+      // Right-click or explicit 'environment' mode ALWAYS orbits the 3D scene with zero dead zones!
+      if (this.dragMode === 'environment' || e.button === 2) {
+        this.dragTarget = 'environment';
+      } else if (this.dragMode === 'bottle') {
+        this.dragTarget = 'bottle';
+      } else {
+        const rect = this.renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+          -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
+        );
+        this.raycaster.setFromCamera(ndc, this.camera);
+        const hits = this.bottleModel
+          ? this.raycaster.intersectObject(this.bottleModel, true)
+          : [];
+        this.dragTarget = hits.length > 0 ? 'bottle' : 'environment';
+      }
     } else {
       this.dragTarget = 'bottle';
     }
@@ -824,12 +869,13 @@ export class PerfumeSceneController {
   private handlePointerMove(e: PointerEvent): void {
     if (this.activePointers.has(e.pointerId)) {
       this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (this.activePointers.size === 2 && this.mode === 'camera-rock') {
+      if (this.activePointers.size === 2 && this.mode !== 'entrance') {
         const pts = Array.from(this.activePointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         if (this.lastPinchDist > 0) {
-          const delta = (this.lastPinchDist - dist) * 0.006;
-          this.targetZoomFactor = clamp(this.targetZoomFactor + delta, 0.72, 2.35);
+          const delta = (this.lastPinchDist - dist) * 0.0085;
+          this.targetZoomFactor = clamp(this.targetZoomFactor + delta, ZOOM_MIN, ZOOM_MAX);
+          this.onZoomChange?.(this.targetZoomFactor);
         }
         this.lastPinchDist = dist;
         return;
@@ -857,14 +903,14 @@ export class PerfumeSceneController {
 
       if (this.mode === 'camera-rock') {
         if (this.dragTarget === 'environment') {
-          // Freely orbit the entire 3D environment (rock, blood pool behind rock, grass, butterflies!)
-          this.targetEnvAzimuth -= dx * 0.0085;
-          this.envAzimuthVel = -dx * 0.0085;
-          this.targetEnvPolar = clamp(this.targetEnvPolar + dy * 0.0065, -0.04, 1.12);
+          // Freely orbit the entire 3D environment with crisp 1:1 responsiveness
+          this.targetEnvAzimuth -= dx * 0.0095;
+          this.envAzimuthVel = -dx * 0.0095;
+          this.targetEnvPolar = clamp(this.targetEnvPolar + dy * 0.0072, -0.08, 1.24);
         } else {
           // Dragging ON the bottle rotates & tilts it against the basalt rock slab
-          this.targetUserYaw += dx * 0.01;
-          this.userYawVel = dx * 0.01;
+          this.targetUserYaw += dx * 0.011;
+          this.userYawVel = dx * 0.011;
 
           const prevZ = this.wobbleZ;
           const prevX = this.wobbleX;
@@ -1162,17 +1208,23 @@ export class PerfumeSceneController {
         this.targetEnvAzimuth += this.envAzimuthVel * 0.72;
         this.envAzimuthVel *= Math.pow(0.08, dt);
       }
-      this.envAzimuth = THREE.MathUtils.damp(this.envAzimuth, this.targetEnvAzimuth, 7.5, dt);
-      this.envPolar = THREE.MathUtils.damp(this.envPolar, this.targetEnvPolar, 7.5, dt);
-      this.zoomFactor = THREE.MathUtils.damp(this.zoomFactor, this.targetZoomFactor, 7.2, dt);
+      this.envAzimuth = THREE.MathUtils.damp(this.envAzimuth, this.targetEnvAzimuth, 9.0, dt);
+      this.envPolar = THREE.MathUtils.damp(this.envPolar, this.targetEnvPolar, 9.0, dt);
+      this.zoomFactor = THREE.MathUtils.damp(this.zoomFactor, this.targetZoomFactor, 9.2, dt);
 
+      if (Math.abs(this.zoomFactor - this.lastNotifiedZoom) > 0.012) {
+        this.lastNotifiedZoom = this.zoomFactor;
+      }
+
+      // Aspect-aware distance so phones, tablets, and wide desktops all frame rock + bottle cleanly
+      const aspectBoost = this.camera.aspect > 1.2 ? 0.92 : this.camera.aspect < 0.72 ? 1.14 : 1.0;
       const zOut = Math.max(0, this.zoomFactor - 1.0);
-      const radius = 7.15 * this.zoomFactor;
-      const elevationAngle = clamp(this.envPolar + zOut * 0.24, -0.04, 1.24);
-      const lookY = 0.72 - zOut * 0.30;
+      const radius = 7.15 * aspectBoost * this.zoomFactor;
+      const elevationAngle = clamp(this.envPolar + zOut * 0.22, -0.08, 1.24);
+      const lookY = 0.78 - zOut * 0.22;
       const camX = Math.sin(this.envAzimuth) * Math.cos(elevationAngle) * radius;
       const camZ = Math.cos(this.envAzimuth) * Math.cos(elevationAngle) * radius;
-      const camY = lookY + 0.66 + Math.sin(elevationAngle) * radius * 0.62;
+      const camY = lookY + 0.62 + Math.sin(elevationAngle) * radius * 0.62;
       this.camera.position.set(camX, camY, camZ);
       this.camera.lookAt(0, lookY, 0);
 
@@ -1214,15 +1266,19 @@ export class PerfumeSceneController {
         this.rockPedestal.rotation.y = 0;
       }
     } else if (this.mode === 'view-360') {
-      // Smooth continuous 360 turntable on pure white stage
+      // Smooth continuous 360 turntable with full zoom range on pure white stage
       if (!this.isDragging) {
         this.targetUserYaw += this.userYawVel * 0.72 + dt * 0.48;
         this.userYawVel *= Math.pow(0.08, dt);
         this.targetUserPitch = THREE.MathUtils.damp(this.targetUserPitch, 0, 2.0, dt);
         this.userPitchVel *= Math.pow(0.08, dt);
       }
-      this.userYaw = THREE.MathUtils.damp(this.userYaw, this.targetUserYaw, 8.5, dt);
-      this.userPitch = THREE.MathUtils.damp(this.userPitch, this.targetUserPitch, 8.5, dt);
+      this.userYaw = THREE.MathUtils.damp(this.userYaw, this.targetUserYaw, 9.0, dt);
+      this.userPitch = THREE.MathUtils.damp(this.userPitch, this.targetUserPitch, 9.0, dt);
+      this.zoomFactor = THREE.MathUtils.damp(this.zoomFactor, this.targetZoomFactor, 9.2, dt);
+      const aspectBoost = this.camera.aspect > 1.2 ? 0.92 : this.camera.aspect < 0.72 ? 1.12 : 1.0;
+      this.camera.position.set(0, 1.56, 6.9 * aspectBoost * this.zoomFactor);
+      this.camera.lookAt(0, 1.35, 0);
       this.bottlePivot.position.set(0, 0, 0);
       this.bottlePivot.rotation.order = 'YXZ';
       this.bottlePivot.rotation.set(this.userPitch, this.userYaw, 0);

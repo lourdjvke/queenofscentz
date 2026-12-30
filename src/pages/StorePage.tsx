@@ -96,12 +96,12 @@ export function StorePage() {
 
   return (
     <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-32">
-      <header className="w-full max-w-[1040px] mx-auto px-5 sm:px-8 pt-4 pb-3 flex items-center justify-between gap-4">
+      <header className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 pt-4 pb-3 flex items-center justify-between gap-4">
         <Link
           to="/"
           className="font-[family-name:var(--font-display)] text-[24px] font-semibold tracking-tight text-[#161616] whitespace-nowrap shrink-0"
         >
-          Jácobs
+          Scentz
         </Link>
 
         <Link
@@ -127,7 +127,7 @@ export function StorePage() {
         </Link>
       </header>
 
-      <main className="w-full max-w-[1040px] mx-auto flex flex-col gap-7">
+      <main className="w-full max-w-[1160px] mx-auto flex flex-col gap-7">
         {/* Search pill & circular scent family shortcuts */}
         <div className="px-5 sm:px-8 flex flex-col gap-7">
           <button
@@ -319,7 +319,7 @@ export function StorePage() {
           ) : (
             <div
               ref={catalogGridRef}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3.5 sm:gap-x-4 gap-y-12 pt-8"
+              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3.5 sm:gap-x-5 gap-y-12 pt-8"
             >
               {filteredCatalog.map((product, idx) => {
                 const liked = isWishlisted(product.slug);

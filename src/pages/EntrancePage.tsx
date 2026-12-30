@@ -33,7 +33,7 @@ export function EntrancePage() {
   );
 
   return (
-    <main className="relative w-screen h-screen bg-white overflow-hidden">
+    <main className="relative w-full h-[100dvh] max-h-[100dvh] bg-white overflow-hidden">
       {/* Subtle small red rose petals falling softly behind the bottle */}
       <div className="absolute inset-0 z-0 opacity-80">
         <PetalCanvas config={backConfig} />

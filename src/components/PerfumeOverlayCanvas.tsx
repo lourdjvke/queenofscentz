@@ -3,6 +3,7 @@ import type { PerfumeProduct } from '../data/perfumes';
 import type { SimulationConfig } from '../physics/types';
 import {
   PerfumeSceneController,
+  type PerfumeDragMode,
   type PerfumeSceneMode,
 } from '../three/perfumeScene';
 
@@ -12,6 +13,8 @@ export interface PerfumeOverlayHandle {
   setBottleScale: (sx: number, sy: number, sz: number) => void;
   zoomBy: (delta: number) => void;
   setZoom: (value: number) => void;
+  setDragMode: (mode: PerfumeDragMode) => void;
+  resetView: () => void;
 }
 
 interface PerfumeOverlayCanvasProps {
@@ -19,18 +22,27 @@ interface PerfumeOverlayCanvasProps {
   mode?: PerfumeSceneMode;
   product?: PerfumeProduct;
   className?: string;
+  onZoomChange?: (zoom: number) => void;
 }
 
 export const PerfumeOverlayCanvas = forwardRef<
   PerfumeOverlayHandle,
   PerfumeOverlayCanvasProps
 >(function PerfumeOverlayCanvas(
-  { config, mode = 'entrance', product, className = 'absolute inset-0 z-10' },
+  {
+    config,
+    mode = 'entrance',
+    product,
+    className = 'absolute inset-0 z-10',
+    onZoomChange,
+  },
   ref,
 ) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<PerfumeSceneController | null>(null);
   const configRef = useRef<SimulationConfig>(config);
+  const onZoomChangeRef = useRef(onZoomChange);
+  onZoomChangeRef.current = onZoomChange;
 
   useEffect(() => {
     configRef.current = config;
@@ -58,6 +70,12 @@ export const PerfumeOverlayCanvas = forwardRef<
     setZoom: (value: number) => {
       controllerRef.current?.setZoom(value);
     },
+    setDragMode: (dragMode: PerfumeDragMode) => {
+      controllerRef.current?.setDragMode(dragMode);
+    },
+    resetView: () => {
+      controllerRef.current?.resetView();
+    },
   }));
 
   useEffect(() => {
@@ -69,6 +87,7 @@ export const PerfumeOverlayCanvas = forwardRef<
       mode,
       product,
       reducedMotion: mediaQuery.matches,
+      onZoomChange: (z) => onZoomChangeRef.current?.(z),
     });
     controllerRef.current = controller;
 
@@ -90,7 +109,7 @@ export const PerfumeOverlayCanvas = forwardRef<
     <div
       ref={mountRef}
       className={`${className} cursor-grab active:cursor-grabbing`}
-      aria-label="Interactive 3D Rodney Jácobs perfume bottle. Drag to rotate, scroll or pinch to zoom."
+      aria-label="Interactive 3D Queen of Scentz perfume bottle. Drag to rotate, scroll or pinch to zoom."
     />
   );
 });

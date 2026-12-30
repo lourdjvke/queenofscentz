@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { PerfumeProduct } from '../data/perfumes';
-import { createLiquidSwirlTexture, createPerfumeLabelTexture } from './textures';
+import { createEngravingMaps, createLiquidSwirlTexture } from './textures';
 
 // Scaled GLB bottle metrics (with sleek refined smaller cap!)
 export const BOTTLE_SCALE = 21.0;
@@ -95,16 +95,23 @@ export function buildStyledBottleInstance(
   const root = template.clone(true);
   root.scale.setScalar(BOTTLE_SCALE);
 
-  const labelTex = createPerfumeLabelTexture(maxAnisotropy, {
+  const c = new THREE.Color(finish.glassColor);
+  const isDarkBottle = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b < 0.42;
+  const inkColor = product.slug === 'yours-truly' ? '#f4d9c8' : isDarkBottle ? '#e8d7bc' : '#231619';
+  const engravingMaps = createEngravingMaps(maxAnisotropy, {
     brand: product.brand,
     title: product.name,
     subtitle: product.concentration.toUpperCase(),
-    bg: finish.labelBg,
-    textColor: finish.labelText,
-    accentColor: finish.labelAccent,
-    borderColor: finish.labelBorder,
+    inkColor,
+    accentColor: inkColor,
+    borderColor: isDarkBottle ? 'rgba(244, 217, 200, 0.72)' : 'rgba(35, 22, 25, 0.5)',
+    isDarkBottle,
   });
-  disposables.push(labelTex);
+  disposables.push(
+    engravingMaps.colorMap,
+    engravingMaps.bumpMap,
+    engravingMaps.roughnessMap,
+  );
 
   let swirlTexture: THREE.CanvasTexture | null = null;
   if (enableSwirl) {
@@ -199,25 +206,26 @@ export function buildStyledBottleInstance(
       disposables.push(collarMat);
     } else if (name === 'Label_Perfume') {
       labelMaterial = new THREE.MeshStandardMaterial({
-        map: labelTex,
-        roughness: 0.62,
-        metalness: 0.0,
+        map: engravingMaps.colorMap,
+        bumpMap: engravingMaps.bumpMap,
+        bumpScale: 0.045,
+        roughnessMap: engravingMaps.roughnessMap,
+        roughness: 0.28,
+        metalness: 0.85,
+        transparent: true,
+        alphaTest: 0.05,
+        depthWrite: false,
+        envMapIntensity: 2.0,
         polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
       });
       child.material = labelMaterial;
-      child.renderOrder = 4;
+      child.renderOrder = 6;
       disposables.push(labelMaterial);
     } else if (name === 'Label_Back') {
-      const backMat = new THREE.MeshStandardMaterial({
-        color: finish.labelBg,
-        roughness: 0.78,
-        metalness: 0.0,
-      });
-      child.material = backMat;
-      child.renderOrder = 2;
-      disposables.push(backMat);
+      // Hide cheap opaque paper sticker on the back of the crystal flacon
+      child.visible = false;
     }
   });
 

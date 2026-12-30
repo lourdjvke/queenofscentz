@@ -5,7 +5,7 @@ import {
   loadNormalizedBottleTemplate,
   type BuiltBottleResult,
 } from './perfumeGeometryUtils';
-import { createLiquidSwirlTexture, createPerfumeLabelTexture } from './textures';
+import { createEngravingMaps, createLiquidSwirlTexture } from './textures';
 
 export interface BottleBounds {
   bodyR: number;
@@ -17,9 +17,43 @@ export interface BottleBounds {
 }
 
 /**
- * Helper to create a crisp curved label plate placed cleanly on the front face
- * of any sculptural bottle so "Rodney Jácobs" branding lives strictly ON the bottle.
+ * Helper to create a direct-to-glass recessed ENGRAVING overlay placed flush on the front face
+ * of any sculptural bottle — zero paper sticker rectangle, real bump/roughness carved grooves!
  */
+export function resolveEngravingStyle(product: PerfumeProduct) {
+  const c = new THREE.Color(product.finish.glassColor);
+  const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+  const isDarkBottle = lum < 0.42;
+
+  const inkColor =
+    product.slug === 'yours-truly'
+      ? '#f0d3c3' // warm rose-gold foil etched in ruby crystal
+      : product.slug === 'morticia'
+        ? '#d8dde6' // antique cathedral silver etched in noir obsidian
+        : product.slug === 'perfect-for-you'
+          ? '#e2c99e' // brushed champagne gold etched in pure matte black
+          : product.slug === 'cedre-noir'
+            ? '#d5dfd9' // satin pewter etched in deep emerald
+            : product.slug === 'ambre-velours'
+              ? '#f1d59e' // molten gold etched in bronze amphora
+              : isDarkBottle
+                ? '#e8d7bc'
+                : '#231619';
+
+  const accentColor =
+    product.slug === 'morticia'
+      ? '#d83a56'
+      : product.slug === 'soleil-neroli' || product.slug === 'pivoine-blanche'
+        ? '#8e1b30'
+        : inkColor;
+
+  const borderColor = isDarkBottle
+    ? `${inkColor}B3`
+    : 'rgba(42, 26, 30, 0.52)';
+
+  return { isDarkBottle, inkColor, accentColor, borderColor };
+}
+
 function createBottleLabel(
   product: PerfumeProduct,
   maxAnisotropy: number,
@@ -34,48 +68,60 @@ function createBottleLabel(
   disposables: Array<{ dispose: () => void }>;
 } {
   const disposables: Array<{ dispose: () => void }> = [];
-  const labelTex = createPerfumeLabelTexture(maxAnisotropy, {
+  const style = resolveEngravingStyle(product);
+  const maps = createEngravingMaps(maxAnisotropy, {
     brand: product.brand,
     title: product.name,
     subtitle: product.concentration.toUpperCase(),
-    bg: product.finish.labelBg,
-    textColor: product.finish.labelText,
-    accentColor: product.finish.labelAccent,
-    borderColor: product.finish.labelBorder,
+    inkColor: style.inkColor,
+    accentColor: style.accentColor,
+    borderColor: style.borderColor,
+    isDarkBottle: style.isDarkBottle,
   });
-  disposables.push(labelTex);
+  disposables.push(maps.colorMap, maps.bumpMap, maps.roughnessMap);
+
+  // Give engraved typography generous breathing room directly on the glass
+  const wEngraved = width * 1.18;
+  const hEngraved = height * 1.18;
 
   let geo: THREE.BufferGeometry;
   if (curvedRadius) {
-    const thetaLen = width / curvedRadius;
+    const thetaLen = wEngraved / curvedRadius;
     geo = new THREE.CylinderGeometry(
-      curvedRadius,
-      curvedRadius,
-      height,
-      20,
+      curvedRadius + 0.004,
+      curvedRadius + 0.004,
+      hEngraved,
+      24,
       1,
       true,
       -thetaLen / 2,
       thetaLen,
     );
   } else {
-    geo = new THREE.PlaneGeometry(width, height);
+    geo = new THREE.PlaneGeometry(wEngraved, hEngraved);
   }
   disposables.push(geo);
 
   const mat = new THREE.MeshStandardMaterial({
-    map: labelTex,
-    roughness: 0.62,
-    metalness: 0.0,
+    map: maps.colorMap,
+    bumpMap: maps.bumpMap,
+    bumpScale: 0.042, // dark grooves recessed inward + bright chamfer lip catches studio light
+    roughnessMap: maps.roughnessMap,
+    roughness: 0.34,
+    metalness: style.isDarkBottle ? 0.78 : 0.16,
+    transparent: true,
+    alphaTest: 0.06,
+    depthWrite: false,
+    envMapIntensity: style.isDarkBottle ? 1.85 : 0.9,
     polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
   });
   disposables.push(mat);
 
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(0, posY, curvedRadius ? 0 : posZ);
-  mesh.renderOrder = 5;
+  mesh.position.set(0, posY, curvedRadius ? 0 : posZ + 0.004);
+  mesh.renderOrder = 6;
   return { mesh, material: mat, disposables };
 }
 
@@ -727,7 +773,7 @@ function buildOctagonFlacon(
 }
 
 /**
- * Builds the exact 3D bottle model for any Rodney Jácobs fragrance —
+ * Builds the exact 3D bottle model for any Queen of Scentz fragrance —
  * using the downloaded faceted GLB for flagship "Yours truly" and bespoke
  * multi-part sculpted luxury silhouettes for every other edition including Morticia.
  */

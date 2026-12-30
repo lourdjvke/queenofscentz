@@ -24,16 +24,16 @@ export function GalleryPage() {
   const [activeAngle, setActiveAngle] = useState<SnapshotAngle>('front');
 
   return (
-    <div className="min-h-screen bg-white text-[#161616] flex flex-col">
+    <div className="h-[100dvh] max-h-[100dvh] overflow-hidden bg-white text-[#161616] flex flex-col">
       <StoreTopBar title="Photos View" backTo={`/perfume/${product.slug}`} />
 
-      <main className="flex-1 w-full max-w-[640px] mx-auto px-5 sm:px-8 pt-2 pb-10 flex flex-col items-center justify-between gap-6">
+      <main className="flex-1 min-h-0 w-full max-w-[780px] mx-auto px-5 sm:px-8 pt-2 pb-6 sm:pb-8 flex flex-col items-center justify-between gap-4 sm:gap-6">
         {/* Clean centered pure-white stage (zero border clutter, zero shadow) */}
-        <div className="w-full flex-1 min-h-[380px] sm:min-h-[460px] flex items-center justify-center bg-white">
+        <div className="w-full flex-1 min-h-0 flex items-center justify-center bg-white">
           <BottlePhoto
             product={product}
             angle={activeAngle}
-            className="w-full h-full max-h-[56vh] object-contain p-4"
+            className="w-full h-full object-contain p-3 sm:p-5"
             alt={`${product.brand} ${product.name} — ${activeAngle}`}
           />
         </div>

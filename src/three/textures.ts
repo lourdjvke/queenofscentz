@@ -84,109 +84,225 @@ export function createPetalTexture(maxAnisotropy: number): THREE.CanvasTexture {
   return tex;
 }
 
-export interface LabelStyleOptions {
+export interface EngravingOptions {
   brand?: string;
   title?: string;
   subtitle?: string;
-  bg?: string;
-  textColor?: string;
+  /** Foil/etched inlay color that sits inside the carved glass grooves */
+  inkColor?: string;
   accentColor?: string;
+  /** Optional subtle hairline border/crest color */
   borderColor?: string;
+  /** Contrast polarity for dark matte vs pale ceramic/crystal vessels */
+  isDarkBottle?: boolean;
+}
+
+export interface EngravingMaps {
+  colorMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
 }
 
 /**
- * Generates an ultra-luxury embossed cotton-paper perfume front label texture.
- * Defaults to the house flagship branding: "Rodney Jácobs" with "Yours truly" underneath.
+ * Generates haute-parfumerie direct-to-glass ENGRAVING maps — zero opaque sticker box!
+ * - `colorMap`: transparent PNG containing only crisp metallic/frosted lettering & hairline crest.
+ * - `bumpMap`: deep recessed negative relief grooves (neutral mid-gray surround = flush surface,
+ *   dark strokes = carved inward into the flacon, faint bright rim = machined bevel lip).
+ * - `roughnessMap`: low roughness around transparent surround, higher satin-etched roughness inside
+ *   the carved letterforms so studio specular light glints dramatically across the engraving.
  */
-export function createPerfumeLabelTexture(
+export function createEngravingMaps(
   maxAnisotropy: number,
-  opts: LabelStyleOptions = {},
-): THREE.CanvasTexture {
+  opts: EngravingOptions = {},
+): EngravingMaps {
   const {
-    brand = 'Rodney Jácobs',
+    brand = 'Queen of Scentz',
     title = 'Yours truly',
     subtitle = 'EXTRAIT DE PARFUM',
-    bg = '#fdf9f8',
-    textColor = '#231618',
-    accentColor = '#8e1b30',
-    borderColor = 'rgba(186, 134, 120, 0.72)',
+    inkColor,
+    accentColor,
+    borderColor,
+    isDarkBottle = true,
   } = opts;
 
-  const w = 640;
-  const h = 420;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
+  const primaryInk = inkColor ?? (isDarkBottle ? '#e8d7bc' : '#24191c');
+  const secondaryInk = accentColor ?? (isDarkBottle ? '#d8b794' : '#7b1a2d');
+  const crestInk = borderColor ?? (isDarkBottle ? 'rgba(232, 215, 188, 0.72)' : 'rgba(60, 42, 46, 0.55)');
 
-  // Rich cotton paper surface
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
+  const w = 896;
+  const h = 560;
 
-  // Subtle woven paper grain highlight gradient
-  const sheen = ctx.createLinearGradient(0, 0, w, h);
-  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
-  sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0.0)');
-  sheen.addColorStop(1, 'rgba(0, 0, 0, 0.04)');
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, w, h);
+  // Shared typography & ornament drawing routine parameterized per map
+  const drawEngraving = (
+    ctx: CanvasRenderingContext2D,
+    mode: 'color' | 'bump' | 'rough',
+  ) => {
+    const strokeMain =
+      mode === 'color'
+        ? primaryInk
+        : mode === 'bump'
+          ? '#181818' // deeply carved inward groove
+          : '#d8d8d8'; // frosted micro-etched roughness inside engraving
+    const strokeSub =
+      mode === 'color'
+        ? secondaryInk
+        : mode === 'bump'
+          ? '#242424'
+          : '#c6c6c6';
+    const strokeLine =
+      mode === 'color'
+        ? crestInk
+        : mode === 'bump'
+          ? '#323232'
+          : '#bcbcbc';
 
-  // Fine double architectural hairline frame
-  ctx.strokeStyle = borderColor;
-  ctx.lineWidth = 3.5;
-  ctx.strokeRect(24, 24, w - 48, h - 48);
+    // Subtle carved chamfer rim around letters for bump realism (light catches groove edges!)
+    if (mode === 'bump') {
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#b4b4b4';
+      ctx.lineWidth = 4;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 78px "Cormorant Garamond", Georgia, serif';
+      ctx.strokeText(brand, w / 2, 214);
+      ctx.font = 'italic 500 48px "Cormorant Garamond", Georgia, serif';
+      ctx.strokeText(title, w / 2, 294);
+      ctx.restore();
+    }
 
-  ctx.strokeStyle = borderColor;
-  ctx.globalAlpha = 0.45;
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(36, 36, w - 72, h - 72);
-  ctx.globalAlpha = 1;
+    // Minimal etched architectural corner ticks (NO solid box sticker!)
+    ctx.strokeStyle = strokeLine;
+    ctx.lineWidth = mode === 'bump' ? 3.5 : 2.2;
+    const tx0 = 132;
+    const tx1 = w - 132;
+    const ty0 = 96;
+    const ty1 = h - 96;
+    const tick = 26;
+    ctx.beginPath();
+    // Top-left
+    ctx.moveTo(tx0, ty0 + tick);
+    ctx.lineTo(tx0, ty0);
+    ctx.lineTo(tx0 + tick, ty0);
+    // Top-right
+    ctx.moveTo(tx1 - tick, ty0);
+    ctx.lineTo(tx1, ty0);
+    ctx.lineTo(tx1, ty0 + tick);
+    // Bottom-left
+    ctx.moveTo(tx0, ty1 - tick);
+    ctx.lineTo(tx0, ty1);
+    ctx.lineTo(tx0 + tick, ty1);
+    // Bottom-right
+    ctx.moveTo(tx1 - tick, ty1);
+    ctx.lineTo(tx1, ty1);
+    ctx.lineTo(tx1, ty1 - tick);
+    ctx.stroke();
 
-  // Minimalist diamond crest ornament at top center
-  ctx.save();
-  ctx.translate(w / 2, 86);
-  ctx.fillStyle = accentColor;
-  ctx.beginPath();
-  ctx.moveTo(0, -10);
-  ctx.lineTo(7, 0);
-  ctx.lineTo(0, 10);
-  ctx.lineTo(-7, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
+    // Engraved diamond house crest + flanking hairlines at top center
+    ctx.save();
+    ctx.translate(w / 2, 134);
+    ctx.strokeStyle = strokeLine;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-78, 0);
+    ctx.lineTo(-22, 0);
+    ctx.moveTo(22, 0);
+    ctx.lineTo(78, 0);
+    ctx.stroke();
 
-  // Luxury primary house wordmark: "Rodney Jácobs"
-  ctx.fillStyle = textColor;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '600 66px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(brand, w / 2, 178);
+    ctx.fillStyle = strokeSub;
+    ctx.beginPath();
+    ctx.moveTo(0, -13);
+    ctx.lineTo(9, 0);
+    ctx.lineTo(0, 13);
+    ctx.lineTo(-9, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-  // Tinier, intimate italic sub-brand line: "Yours truly"
-  ctx.fillStyle = accentColor;
-  ctx.font = 'italic 400 34px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(title, w / 2, 236);
+    // Primary house engraving: "Queen of Scentz"
+    ctx.fillStyle = strokeMain;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 78px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(brand, w / 2, 214);
 
-  // Delicate hairline divider
-  ctx.strokeStyle = borderColor;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(w / 2 - 68, 286);
-  ctx.lineTo(w / 2 + 68, 286);
-  ctx.stroke();
+    // Subtle dark-tinted micro-drop shadow strictly inside colorMap for recessed depth feel
+    if (mode === 'color') {
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = isDarkBottle ? '#000000' : '#ffffff';
+      ctx.fillText(brand, w / 2 + 1.5, 216.5);
+      ctx.restore();
+      ctx.fillStyle = strokeMain;
+      ctx.fillText(brand, w / 2, 214);
+    }
 
-  // Quiet concentration footer line
-  ctx.fillStyle = textColor;
-  ctx.globalAlpha = 0.62;
-  ctx.font = '500 18px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(subtitle, w / 2, 326);
-  ctx.globalAlpha = 1;
+    // Fragrance title engraved beneath in crisp italic serif
+    ctx.fillStyle = strokeSub;
+    ctx.font = 'italic 500 48px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(title, w / 2, 294);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(8, maxAnisotropy);
-  tex.needsUpdate = true;
-  return tex;
+    // Delicate centered engraved hairline divider
+    ctx.strokeStyle = strokeLine;
+    ctx.lineWidth = mode === 'bump' ? 3 : 1.8;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 96, 354);
+    ctx.lineTo(w / 2 + 96, 354);
+    ctx.stroke();
+
+    // Concentration footer line
+    ctx.fillStyle = strokeMain;
+    ctx.globalAlpha = mode === 'color' ? 0.88 : 1.0;
+    ctx.font = '500 22px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(subtitle, w / 2, 404);
+    ctx.globalAlpha = 1;
+  };
+
+  // 1. Color map (strictly transparent outside carved strokes)
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = w;
+  colorCanvas.height = h;
+  const cCtx = colorCanvas.getContext('2d')!;
+  cCtx.clearRect(0, 0, w, h);
+  drawEngraving(cCtx, 'color');
+
+  // 2. Bump map (mid-gray = flush glass, dark = recessed groove)
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = w;
+  bumpCanvas.height = h;
+  const bCtx = bumpCanvas.getContext('2d')!;
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, w, h);
+  drawEngraving(bCtx, 'bump');
+
+  // 3. Roughness map (dark = glossy glass, bright = frosted etched groove)
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = w;
+  roughCanvas.height = h;
+  const rCtx = roughCanvas.getContext('2d')!;
+  rCtx.fillStyle = '#202020';
+  rCtx.fillRect(0, 0, w, h);
+  drawEngraving(rCtx, 'rough');
+
+  const aniso = Math.min(8, maxAnisotropy);
+
+  const colorMap = new THREE.CanvasTexture(colorCanvas);
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  colorMap.anisotropy = aniso;
+  colorMap.needsUpdate = true;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.colorSpace = THREE.NoColorSpace;
+  bumpMap.anisotropy = aniso;
+  bumpMap.needsUpdate = true;
+
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+  roughnessMap.anisotropy = aniso;
+  roughnessMap.needsUpdate = true;
+
+  return { colorMap, bumpMap, roughnessMap };
 }
 
 /**
