@@ -1,0 +1,385 @@
+{
+  "categories": [
+    "Luxury",
+    "Unisex",
+    "Floral",
+    "Oriental",
+    "Citrus",
+    "Gothic"
+  ],
+  "popularSearches": [
+    "Luxury Perfumes",
+    "Oriental Perfumes",
+    "Citrus Perfumes"
+  ],
+  "products": [
+    {
+      "slug": "yours-truly",
+      "name": "Yours truly",
+      "brand": "Rodney Jácobs",
+      "subtitle": "Signature Extrait",
+      "category": "Luxury",
+      "bottleShape": "faceted-glb",
+      "basePrice": 321,
+      "concentration": "Extrait de Parfum",
+      "tagline": "Velvet Damascus rose in crimson lacquered crystal",
+      "description": "Hand-faceted ruby lacquered crystal crowned with a sleek obsidian stopper and brushed rose-gold collar.",
+      "featured": true,
+      "notes": {
+        "top": ["Ruby Pomegranate", "Pink Pepper", "Bergamot"],
+        "heart": ["Damascus Rose", "Velvet Peony", "Red Currant"],
+        "base": ["Cashmere Wood", "White Musk", "Soft Amber"]
+      },
+      "sizes": [
+        { "label": "S", "volume": "30 ml", "price": 185, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 245, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 321, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 420, "scaleX": 1.16, "scaleY": 1.08, "scaleZ": 1.16 },
+        { "label": "XXL", "volume": "200 ml", "price": 510, "scaleX": 1.28, "scaleY": 1.15, "scaleZ": 1.28 }
+      ],
+      "finish": {
+        "glassColor": "#8a0f25",
+        "glassOpacity": 0.92,
+        "glassRoughness": 0.14,
+        "glassMetalness": 0.06,
+        "liquidColor": "#b81634",
+        "liquidEmissive": "#680a1c",
+        "liquidOpacity": 0.98,
+        "capColor": "#110e10",
+        "capOpacity": 1.0,
+        "collarColor": "#d9a896",
+        "collarMetalness": 0.95,
+        "collarRoughness": 0.18,
+        "labelBg": "#faf8f6",
+        "labelText": "#1c1315",
+        "labelAccent": "#8f142a",
+        "labelBorder": "#c59d90",
+        "backdropAccent": "#c41634"
+      },
+      "environment": {
+        "type": "rose-petals",
+        "bgColor": "#ECEAEB",
+        "uiTheme": "light",
+        "accentColor": "#c41634",
+        "rimIntensity": 2.6,
+        "pedestalTone": "#9d9a9b",
+        "description": "Swirling crimson rose petals around honed stone"
+      }
+    },
+    {
+      "slug": "perfect-for-you",
+      "name": "Perfect For You",
+      "brand": "Rodney Jácobs",
+      "subtitle": "Perfume",
+      "category": "Unisex",
+      "bottleShape": "monolith",
+      "basePrice": 321,
+      "concentration": "Extrait de Parfum",
+      "tagline": "Pure matte-black monolith with smoked oud and cedar",
+      "description": "Architectural pure matte-black vessel with zero sheen, rounded shoulders, and a heavy obsidian cap.",
+      "notes": {
+        "top": ["Black Pepper", "Saffron", "Bergamot"],
+        "heart": ["Smoked Oud", "Leather", "Iris"],
+        "base": ["Dry Cedar", "Amber Resin", "Vetiver"]
+      },
+      "sizes": [
+        { "label": "S", "volume": "30 ml", "price": 195, "scaleX": 0.78, "scaleY": 0.82, "scaleZ": 0.78 },
+        { "label": "M", "volume": "50 ml", "price": 255, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 321, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 410, "scaleX": 1.22, "scaleY": 1.12, "scaleZ": 1.20 },
+        { "label": "XXL", "volume": "200 ml", "price": 495, "scaleX": 1.36, "scaleY": 1.20, "scaleZ": 1.32 }
+      ],
+      "finish": {
+        "matte": true,
+        "glassColor": "#0d0d0e",
+        "glassOpacity": 1.0,
+        "glassRoughness": 0.96,
+        "glassMetalness": 0.0,
+        "liquidColor": "#09090a",
+        "liquidEmissive": "#000000",
+        "liquidOpacity": 1.0,
+        "capColor": "#0b0b0c",
+        "capOpacity": 1.0,
+        "collarColor": "#101012",
+        "collarMetalness": 0.05,
+        "collarRoughness": 0.88,
+        "labelBg": "#0f0f11",
+        "labelText": "#e6e2dc",
+        "labelAccent": "#b89a6e",
+        "labelBorder": "#3a3632",
+        "backdropAccent": "#d41a36"
+      },
+      "environment": {
+        "type": "obsidian-monolith-rock",
+        "bgColor": "#D8D8D8",
+        "uiTheme": "light",
+        "accentColor": "#d41a36",
+        "rimIntensity": 3.2,
+        "pedestalTone": "#767676",
+        "description": "Fractured gray basalt rock with red edge light"
+      }
+    },
+    {
+      "slug": "morticia",
+      "name": "Morticia",
+      "brand": "Rodney Jácobs",
+      "subtitle": "Gothic Collector Edition",
+      "category": "Gothic",
+      "bottleShape": "morticia",
+      "basePrice": 395,
+      "concentration": "Parfum Noir",
+      "tagline": "Black velvet rose, cold absinthe, and thorny stem",
+      "description": "Corseted pure obsidian flacon wrapped in antique-silver rose thorns with a cathedral spire stopper and blood-ruby jewel.",
+      "notes": {
+        "top": ["Chilled Absinthe", "Blood Orange", "Night Air"],
+        "heart": ["Black Rose", "Bruised Plum", "White Lily"],
+        "base": ["Smoked Myrrh", "Dark Patchouli", "Damp Loam"]
+      },
+      "sizes": [
+        { "label": "S", "volume": "30 ml", "price": 225, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 310, "scaleX": 0.92, "scaleY": 0.95, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 395, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 520, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
+        { "label": "XXL", "volume": "200 ml", "price": 640, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.30 }
+      ],
+      "finish": {
+        "matte": true,
+        "glassColor": "#0c0a0b",
+        "glassOpacity": 1.0,
+        "glassRoughness": 0.86,
+        "glassMetalness": 0.0,
+        "liquidColor": "#4e0717",
+        "liquidEmissive": "#2a030c",
+        "liquidOpacity": 1.0,
+        "capColor": "#0a0809",
+        "capOpacity": 1.0,
+        "collarColor": "#8c919a",
+        "collarMetalness": 0.88,
+        "collarRoughness": 0.28,
+        "labelBg": "#120e10",
+        "labelText": "#e6e1e2",
+        "labelAccent": "#cf2540",
+        "labelBorder": "#747880",
+        "backdropAccent": "#a30e24"
+      },
+      "environment": {
+        "type": "blood-pool-rock",
+        "bgColor": "#282224",
+        "uiTheme": "dark",
+        "accentColor": "#9e0b22",
+        "rimIntensity": 3.4,
+        "pedestalTone": "#322d2f",
+        "description": "Blood-streaked volcanic rock with deep crimson pool behind"
+      }
+    },
+    {
+      "slug": "ambre-velours",
+      "name": "Ambre Velours",
+      "brand": "Rodney Jácobs",
+      "subtitle": "Oriental Reserve",
+      "category": "Oriental",
+      "bottleShape": "amphora",
+      "basePrice": 233,
+      "concentration": "Eau de Parfum",
+      "tagline": "Molten bronze amber kissed with vanilla bean",
+      "description": "Sculpted deep bronze-amber lacquered amphora crowned with brushed champagne brass.",
+      "notes": {
+        "top": ["Mandarin Zest", "Bitter Almond", "Cinnamon"],
+        "heart": ["Golden Amber", "Benzoin", "Iris Butter"],
+        "base": ["Vanilla Pod", "Tonka Bean", "Sandalwood"]
+      },
+      "sizes": [
+        { "label": "S", "volume": "30 ml", "price": 145, "scaleX": 0.82, "scaleY": 0.84, "scaleZ": 0.82 },
+        { "label": "M", "volume": "50 ml", "price": 189, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 233, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 310, "scaleX": 1.18, "scaleY": 1.09, "scaleZ": 1.16 },
+        { "label": "XXL", "volume": "200 ml", "price": 380, "scaleX": 1.30, "scaleY": 1.16, "scaleZ": 1.26 }
+      ],
+      "finish": {
+        "glassColor": "#6f3b16",
+        "glassOpacity": 0.98,
+        "glassRoughness": 0.18,
+        "glassMetalness": 0.18,
+        "liquidColor": "#8a4718",
+        "liquidEmissive": "#3b1b05",
+        "liquidOpacity": 1.0,
+        "capColor": "#2c1b10",
+        "capOpacity": 1.0,
+        "collarColor": "#d9b574",
+        "collarMetalness": 0.95,
+        "collarRoughness": 0.18,
+        "labelBg": "#fcfaf5",
+        "labelText": "#261a10",
+        "labelAccent": "#8e4d18",
+        "labelBorder": "#c29c5e",
+        "backdropAccent": "#b86424"
+      },
+      "environment": {
+        "type": "desert-slate",
+        "bgColor": "#DDD3C6",
+        "uiTheme": "light",
+        "accentColor": "#b86424",
+        "rimIntensity": 2.4,
+        "pedestalTone": "#8e7b66",
+        "description": "Warm carved desert slate with drifting amber dust"
+      }
+    },
+    {
+      "slug": "soleil-neroli",
+      "name": "Soleil Néroli",
+      "brand": "Rodney Jácobs",
+      "subtitle": "Riviera Collection",
+      "category": "Citrus",
+      "bottleShape": "minimal-cylinder",
+      "basePrice": 121,
+      "concentration": "Eau de Parfum",
+      "tagline": "Luminous Calabrian citrus over crisp porcelain",
+      "description": "Minimalist opaque alabaster-porcelain heavy cylinder with brushed steel hardware and a matte-black dome cap.",
+      "notes": {
+        "top": ["Calabrian Bergamot", "Blood Orange", "Lemon Leaf"],
+        "heart": ["Neroli Blossom", "Petitgrain", "White Tea"],
+        "base": ["Clean Musk", "Cedarwood", "Ambrette"]
+      },
+      "sizes": [
+        { "label": "S", "volume": "30 ml", "price": 89, "scaleX": 0.80, "scaleY": 0.82, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 105, "scaleX": 0.92, "scaleY": 0.93, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 121, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 165, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
+        { "label": "XXL", "volume": "200 ml", "price": 210, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.32 }
+      ],
+      "finish": {
+        "glassColor": "#ebe8e2",
+        "glassOpacity": 1.0,
+        "glassRoughness": 0.28,
+        "glassMetalness": 0.0,
+        "liquidColor": "#d8b664",
+        "liquidEmissive": "#5c4714",
+        "liquidOpacity": 1.0,
+        "capColor": "#141416",
+        "capOpacity": 1.0,
+        "collarColor": "#c8c7c4",
+        "collarMetalness": 0.94,
+        "collarRoughness": 0.18,
+        "labelBg": "#ffffff",
+        "labelText": "#1a1a1c",
+        "labelAccent": "#8e1b30",
+        "labelBorder": "#d2d0cc",
+        "backdropAccent": "#a3b854"
+      },
+      "environment": {
+        "type": "windy-grass",
+        "bgColor": "#E4EAE2",
+        "uiTheme": "light",
+        "accentColor": "#86a84c",
+        "rimIntensity": 2.0,
+        "pedestalTone": "#a6a39a",
+        "description": "Sunlit travertine stone surrounded by wind-swept 3D meadow grass"
+      }
+    },
+    {
+      "slug": "pivoine-blanche",
+      "name": "Pivoine Blanche",
+      "brand": "Rodney Jácobs",
+      "subtitle": "Floral Collection",
+      "category": "Floral",
+      "bottleShape": "teardrop",
+      "basePrice": 220,
+      "concentration": "Eau de Parfum",
+      "tagline": "Sheer silk peony in bold rose-ceramic lacquer",
+      "description": "Sculpted teardrop vessel finished in opaque satin blush lacquer with a rose-gold collar bow and dark pearl stopper.",
+      "notes": {
+        "top": ["Crisp Pear", "Dew Accord", "Mandarin"],
+        "heart": ["White Peony", "Magnolia", "Rosewater"],
+        "base": ["Skin Musk", "Blonde Woods", "Heliotrope"]
+      },
+      "sizes": [
+        { "label": "S", "volume": "30 ml", "price": 135, "scaleX": 0.80, "scaleY": 0.83, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 175, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 220, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 290, "scaleX": 1.18, "scaleY": 1.08, "scaleZ": 1.18 },
+        { "label": "XXL", "volume": "200 ml", "price": 350, "scaleX": 1.30, "scaleY": 1.15, "scaleZ": 1.30 }
+      ],
+      "finish": {
+        "glassColor": "#c88898",
+        "glassOpacity": 1.0,
+        "glassRoughness": 0.22,
+        "glassMetalness": 0.04,
+        "liquidColor": "#d092a2",
+        "liquidEmissive": "#4b2430",
+        "liquidOpacity": 1.0,
+        "capColor": "#20181b",
+        "capOpacity": 1.0,
+        "collarColor": "#dcb4a6",
+        "collarMetalness": 0.94,
+        "collarRoughness": 0.18,
+        "labelBg": "#fffcfd",
+        "labelText": "#2b1c20",
+        "labelAccent": "#8e1b30",
+        "labelBorder": "#c9a4ae",
+        "backdropAccent": "#c25d76"
+      },
+      "environment": {
+        "type": "windy-grass-butterflies",
+        "bgColor": "#EBE6E7",
+        "uiTheme": "light",
+        "accentColor": "#c25d76",
+        "rimIntensity": 2.2,
+        "pedestalTone": "#a6a1a0",
+        "description": "Wind-blown 3D grass meadow with fluttering butterflies"
+      }
+    },
+    {
+      "slug": "cedre-noir",
+      "name": "Cèdre Noir",
+      "brand": "Rodney Jácobs",
+      "subtitle": "Architectural Series",
+      "category": "Oriental",
+      "bottleShape": "octagon",
+      "basePrice": 233,
+      "concentration": "Eau de Parfum",
+      "tagline": "Atlas cedar and smoked vetiver in deep emerald lacquer",
+      "description": "Cut-glass octagonal vessel finished in bold matte-satin forest emerald lacquer with gunmetal hardware.",
+      "notes": {
+        "top": ["Juniper Berry", "Violet Leaf", "Black Pepper"],
+        "heart": ["Atlas Cedar", "Black Tea", "Cypress"],
+        "base": ["Haitian Vetiver", "Guaiac Wood", "Oakmoss"]
+      },
+      "sizes": [
+        { "label": "S", "volume": "30 ml", "price": 145, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 190, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 233, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 310, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
+        { "label": "XXL", "volume": "200 ml", "price": 385, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.32 }
+      ],
+      "finish": {
+        "matte": true,
+        "glassColor": "#162f26",
+        "glassOpacity": 1.0,
+        "glassRoughness": 0.82,
+        "glassMetalness": 0.0,
+        "liquidColor": "#19382e",
+        "liquidEmissive": "#0b1c16",
+        "liquidOpacity": 1.0,
+        "capColor": "#111413",
+        "capOpacity": 1.0,
+        "collarColor": "#b4bab7",
+        "collarMetalness": 0.92,
+        "collarRoughness": 0.22,
+        "labelBg": "#f6f7f6",
+        "labelText": "#14201c",
+        "labelAccent": "#234a3c",
+        "labelBorder": "#8ca098",
+        "backdropAccent": "#2f6b56"
+      },
+      "environment": {
+        "type": "forest-grass",
+        "bgColor": "#CDD4CE",
+        "uiTheme": "light",
+        "accentColor": "#2f6b56",
+        "rimIntensity": 2.4,
+        "pedestalTone": "#4c544e",
+        "description": "Tall deep-emerald 3D forest grass swaying against slate rock"
+      }
+    }
+  ]
+}

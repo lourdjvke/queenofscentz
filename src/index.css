@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-accent: #9e142c;
+  --color-accent-hover: #831024;
+  --color-peach-heart: #f0645c;
+  --color-surface: #f8f8f8;
+  --color-studio: #d8d8d8;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Hide scrollbars cleanly on horizontal category & product carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Expressive spring / rubbery physics inspired by M3 Expressive motion */
+.spring-press {
+  transition:
+    transform 360ms cubic-bezier(0.22, 1.48, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    padding 340ms cubic-bezier(0.22, 1.38, 0.36, 1),
+    width 340ms cubic-bezier(0.22, 1.38, 0.36, 1);
+}
+.spring-press:hover {
+  transform: scale(1.03);
+}
+.spring-press:active {
+  transform: scale(0.92);
+  transition-duration: 110ms;
+}
+
+/* Hover lift only — clicking child buttons (like heart!) never squishes the whole card */
+.spring-card {
+  transition: transform 440ms cubic-bezier(0.22, 1.38, 0.36, 1), border-color 180ms ease;
+}
+.spring-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Juicy bouncy pop animation for peach-red wishlist heart */
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(1.42);
+  }
+  58% {
+    transform: scale(0.86);
+  }
+  82% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.heart-pop {
+  animation: heartPop 460ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+/* Flat zero-gradient shimmer skeleton sweep for loading bottle PNGs */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+.shimmer-sweep {
+  animation: shimmerSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes shimmerPulse {
+  0%,
+  100% {
+    background-color: #ececec;
+  }
+  50% {
+    background-color: #e2e2e2;
+  }
+}
+.shimmer-base {
+  animation: shimmerPulse 1.4s ease-in-out infinite;
+}
+
+/* Smooth springy liquid view / route transition — clears transform & filter after entering so position:fixed stays viewport-locked */
+@keyframes pageLiquidEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+    filter: blur(5px);
+  }
+  99% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.page-liquid-enter {
+  animation: pageLiquidEnter 420ms cubic-bezier(0.22, 1.28, 0.36, 1) backwards;
+}
+
+/* Expressive scroll fade-in + blur-to-sharp entrance */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.975);
+  filter: blur(8px);
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 640ms cubic-bezier(0.22, 1.32, 0.36, 1),
+    filter 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+.scroll-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0px);
+}
+
+/* Expanding label transition inside floating dock */
+.dock-label {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 360ms cubic-bezier(0.22, 1.38, 0.36, 1),
+    opacity 220ms ease,
+    margin-left 360ms cubic-bezier(0.22, 1.38, 0.36, 1);
+}
+
+/* Juicy pop confirmation for liquid Add to Cart checkmark and arriving droplet bag pulse */
+@keyframes liquidCheckPop {
+  0% {
+    transform: scale(0.4) rotate(-18deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.25) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+.liquid-check-pop {
+  animation: liquidCheckPop 360ms cubic-bezier(0.22, 1.48, 0.36, 1);
+}
+
+@keyframes bagBadgePop {
+  0% {
+    transform: scale(1);
+  }
+  32% {
+    transform: scale(1.24);
+  }
+  64% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.bag-badge-pop {
+  animation: bagBadgePop 420ms cubic-bezier(0.22, 1.42, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spring-press,
+  .spring-card,
+  .scroll-reveal,
+  .dock-label {
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+  .heart-pop,
+  .liquid-check-pop,
+  .bag-badge-pop,
+  .shimmer-sweep,
+  .shimmer-base,
+  .page-liquid-enter {
+    animation: none !important;
+  }
+}

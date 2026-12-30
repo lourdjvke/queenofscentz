@@ -1,0 +1,6 @@
+{
+  "name": "Falling Petals",
+  "description": "Delicate pink blossom petals drifting across a pure white canvas with realistic breeze physics, 3D tumbling rotation, depth of field, and subtle pointer wind interaction.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
