@@ -34,27 +34,27 @@
   scrollbar-width: none;
 }
 
-/* Expressive spring / rubbery physics inspired by M3 Expressive motion */
+/* Smooth viscous liquid press & card motion (non-elastic) */
 .spring-press {
   transition:
-    transform 360ms cubic-bezier(0.22, 1.48, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms ease,
     border-color 180ms ease,
     color 180ms ease,
-    padding 340ms cubic-bezier(0.22, 1.38, 0.36, 1),
-    width 340ms cubic-bezier(0.22, 1.38, 0.36, 1);
+    padding 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .spring-press:hover {
-  transform: scale(1.03);
+  transform: scale(1.02);
 }
 .spring-press:active {
-  transform: scale(0.92);
+  transform: scale(0.95);
   transition-duration: 110ms;
 }
 
 /* Hover lift only — clicking child buttons (like heart!) never squishes the whole card */
 .spring-card {
-  transition: transform 440ms cubic-bezier(0.22, 1.38, 0.36, 1), border-color 180ms ease;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
 }
 .spring-card:hover {
   transform: translateY(-2px);
@@ -127,18 +127,18 @@
   }
 }
 .page-liquid-enter {
-  animation: pageLiquidEnter 420ms cubic-bezier(0.22, 1.28, 0.36, 1) backwards;
+  animation: pageLiquidEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Expressive scroll fade-in + blur-to-sharp entrance */
 .scroll-reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0) scale(0.975);
-  filter: blur(8px);
+  transform: translate3d(0, 14px, 0) scale(0.985);
+  filter: blur(6px);
   transition:
-    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 640ms cubic-bezier(0.22, 1.32, 0.36, 1),
-    filter 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 500ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform, filter;
 }
 .scroll-reveal-visible {
@@ -147,15 +147,15 @@
   filter: blur(0px);
 }
 
-/* Expanding label transition inside floating dock */
+/* Smooth viscous expanding label transition inside floating dock */
 .dock-label {
   display: inline-block;
   overflow: hidden;
   white-space: nowrap;
   transition:
-    max-width 360ms cubic-bezier(0.22, 1.38, 0.36, 1),
-    opacity 220ms ease,
-    margin-left 360ms cubic-bezier(0.22, 1.38, 0.36, 1);
+    max-width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    margin-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Juicy pop confirmation for liquid Add to Cart checkmark and arriving droplet bag pulse */

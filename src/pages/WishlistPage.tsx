@@ -7,14 +7,17 @@ import { LiquidCard } from '../components/LiquidCard';
 import { LiquidCartButton } from '../components/LiquidCartButton';
 import { StoreTopBar } from '../components/StoreChrome';
 import { useStore } from '../context/StoreContext';
-import { PERFUME_CATALOG } from '../data/perfumes';
+import { PERFUME_CATALOG, formatNaira } from '../data/perfumes';
 import { useFlipGrid } from '../hooks/useFlipGrid';
 
 const TILTS = ['-rotate-4', 'rotate-4', '-rotate-3', 'rotate-5'];
 
 export function WishlistPage() {
   const [query, setQuery] = useState('');
-  const { wishlist, toggleWishlist, addToCart } = useStore();
+  const { cart, wishlist, toggleWishlist, addToCart } = useStore();
+
+  const getProductBagCount = (slug: string) =>
+    cart.reduce((sum, item) => (item.slug === slug ? sum + item.quantity : sum), 0);
 
   const items = useMemo(() => {
     const saved = PERFUME_CATALOG.filter((p) => wishlist.includes(p.slug));
@@ -32,10 +35,10 @@ export function WishlistPage() {
   const gridRef = useFlipGrid(`${query}|${items.map((p) => p.slug).join(',')}`);
 
   return (
-    <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-32">
+    <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-28 lg:pb-12 lg:pl-[224px]">
       <StoreTopBar title="Wishlist" backTo="/store" />
 
-      <main className="w-full max-w-[920px] mx-auto px-5 sm:px-8 pt-2 flex flex-col gap-5">
+      <main className="w-full max-w-[1000px] mx-auto px-3 sm:px-5 lg:px-8 pt-2 flex flex-col gap-5">
         <div className="w-full h-12 px-4 rounded-full bg-white border border-[#EBEBEB] flex items-center gap-2.5 focus-within:border-[#9E142C] transition-colors">
           <Search className="w-4 h-4 text-[#777777] shrink-0" />
           <input
@@ -62,7 +65,7 @@ export function WishlistPage() {
         ) : (
           <div
             ref={gridRef}
-            className="grid grid-cols-2 sm:grid-cols-3 gap-x-3.5 sm:gap-x-4 gap-y-11 pt-8"
+            className="grid grid-cols-2 md:grid-cols-3 gap-x-2.5 sm:gap-x-4 gap-y-11 pt-8"
           >
             {items.map((product, idx) => {
               const tilt = TILTS[idx % TILTS.length];
@@ -70,7 +73,7 @@ export function WishlistPage() {
                 <LiquidCard
                   key={product.slug}
                   flipId={product.slug}
-                  className="relative overflow-visible bg-white rounded-[22px] border border-[#ECECEC] hover:border-[#DCD2D4] transition-colors px-3.5 pb-4 pt-2 flex flex-col justify-between gap-2"
+                  className="relative overflow-visible bg-white rounded-[20px] sm:rounded-[22px] border border-[#ECECEC] hover:border-[#DCD2D4] transition-colors px-2.5 sm:px-3.5 pb-3 sm:pb-4 pt-2 flex flex-col justify-between gap-2"
                 >
                   <HeartButton
                     liked
@@ -113,10 +116,11 @@ export function WishlistPage() {
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="text-[14px] font-semibold text-[#9E142C] tabular-nums">
-                      ${product.basePrice}
+                    <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#9E142C] tabular-nums whitespace-nowrap">
+                      {formatNaira(product.basePrice)}
                     </span>
                     <LiquidCartButton
+                      count={getProductBagCount(product.slug)}
                       onAdd={() => addToCart(product, 'L')}
                       ariaLabel={`Add ${product.name} to bag`}
                     />

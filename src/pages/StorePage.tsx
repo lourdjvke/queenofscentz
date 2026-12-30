@@ -15,6 +15,7 @@ import { useStore } from '../context/StoreContext';
 import {
   PERFUME_CATALOG,
   PERFUME_CATEGORIES,
+  formatNaira,
   type PerfumeProduct,
   type ScentCategory,
 } from '../data/perfumes';
@@ -47,8 +48,11 @@ export function StorePage() {
     CATALOG_PRICE_MAX,
   ]);
   const [sortBy, setSortBy] = useState<CatalogSort>('featured');
-  const { addToCart, toggleWishlist, isWishlisted, cartCount, bagPulseAt } =
+  const { cart, addToCart, toggleWishlist, isWishlisted, cartCount, bagPulseAt } =
     useStore();
+
+  const getProductBagCount = (slug: string) =>
+    cart.reduce((sum, item) => (item.slug === slug ? sum + item.quantity : sum), 0);
 
   const popularProducts = useMemo(
     () => [
@@ -95,8 +99,8 @@ export function StorePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-32">
-      <header className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 pt-4 pb-3 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-28 lg:pb-12 lg:pl-[224px]">
+      <header className="lg:hidden w-full max-w-[1160px] mx-auto px-3 sm:px-5 pt-3.5 pb-2.5 flex items-center justify-between gap-3">
         <Link
           to="/"
           className="font-[family-name:var(--font-display)] text-[24px] font-semibold tracking-tight text-[#161616] whitespace-nowrap shrink-0"
@@ -108,7 +112,7 @@ export function StorePage() {
           to="/bag"
           data-bag-target="true"
           aria-label={`Shopping bag, ${cartCount} items`}
-          className="spring-press relative w-10 h-10 rounded-full bg-white border border-[#ECECEC] inline-flex items-center justify-center shrink-0 hover:bg-[#FAFAFA]"
+          className="spring-press relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#ECECEC] inline-flex items-center justify-center shrink-0 hover:bg-[#FAFAFA]"
         >
           <span
             key={bagPulseAt}
@@ -127,9 +131,9 @@ export function StorePage() {
         </Link>
       </header>
 
-      <main className="w-full max-w-[1160px] mx-auto flex flex-col gap-7">
+      <main className="w-full max-w-[1160px] mx-auto lg:pt-7 flex flex-col gap-6 sm:gap-7">
         {/* Search pill & circular scent family shortcuts */}
-        <div className="px-5 sm:px-8 flex flex-col gap-7">
+        <div className="px-3 sm:px-5 lg:px-8 flex flex-col gap-5 sm:gap-7">
           <button
             type="button"
             onClick={() => navigate('/search')}
@@ -144,9 +148,9 @@ export function StorePage() {
 
           <section
             aria-label="Scent families"
-            className="overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0"
+            className="overflow-x-auto no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0"
           >
-            <div className="flex items-start gap-4 sm:gap-5 min-w-max">
+            <div className="flex items-start gap-3.5 sm:gap-5 min-w-max">
               {PERFUME_CATEGORIES.map((category) => {
                 const active = selectedCategory === category;
                 const preview = productBySlug(CATEGORY_PREVIEW_SLUG[category]);
@@ -192,8 +196,8 @@ export function StorePage() {
 
         {/* Popular Products horizontal carousel with pointer-reactive magnetic cards */}
         <section className="flex flex-col gap-1">
-          <div className="px-5 sm:px-8 flex items-center justify-between">
-            <h2 className="text-[19px] font-semibold tracking-tight text-[#161616]">
+          <div className="px-3 sm:px-5 lg:px-8 flex items-center justify-between">
+            <h2 className="text-[18px] sm:text-[19px] font-semibold tracking-tight text-[#161616]">
               Popular Products
             </h2>
             <a
@@ -211,7 +215,7 @@ export function StorePage() {
             </a>
           </div>
 
-          <div className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-proximity no-scrollbar scroll-pl-5 scroll-pr-5 sm:scroll-pl-8 sm:scroll-pr-8 px-5 sm:px-8 pt-14 pb-3">
+          <div className="flex gap-3 sm:gap-5 overflow-x-auto snap-x snap-proximity no-scrollbar scroll-pl-3 scroll-pr-3 sm:scroll-pl-5 sm:scroll-pr-5 lg:scroll-pl-8 lg:scroll-pr-8 px-3 sm:px-5 lg:px-8 pt-14 pb-3">
             {popularProducts.map((product, idx) => {
               const liked = isWishlisted(product.slug);
               const tilt = CARD_TILTS[idx % CARD_TILTS.length];
@@ -251,15 +255,16 @@ export function StorePage() {
 
                   <div className="flex items-end justify-between gap-2 pt-2">
                     <Link to={`/perfume/${product.slug}`} className="min-w-0">
-                      <p className="text-[14px] font-medium text-[#161616] truncate leading-tight">
+                      <p className="text-[13.5px] font-medium text-[#161616] truncate leading-tight">
                         {product.name}
                       </p>
-                      <p className="text-[16px] font-bold text-[#161616] tabular-nums mt-0.5">
-                        ${product.basePrice}
+                      <p className="text-[13px] font-semibold text-[#161616] tabular-nums mt-0.5">
+                        {formatNaira(product.basePrice)}
                       </p>
                     </Link>
                     <LiquidCartButton
                       variant="icon"
+                      count={getProductBagCount(product.slug)}
                       onAdd={() => addToCart(product, 'L')}
                       ariaLabel={`Add ${product.name} to bag`}
                     />
@@ -274,10 +279,10 @@ export function StorePage() {
         {/* Clean Online Catalog with liquid scent-family & price filtering + FLIP layout morph */}
         <section
           id="catalog"
-          className="px-5 sm:px-8 flex flex-col gap-4 scroll-mt-6"
+          className="px-3 sm:px-5 lg:px-8 flex flex-col gap-4 scroll-mt-6"
         >
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[19px] font-semibold tracking-tight text-[#161616]">
+            <h2 className="text-[18px] sm:text-[19px] font-semibold tracking-tight text-[#161616]">
               Catalog
             </h2>
             <Link
@@ -319,7 +324,7 @@ export function StorePage() {
           ) : (
             <div
               ref={catalogGridRef}
-              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3.5 sm:gap-x-5 gap-y-12 pt-8"
+              className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-2.5 sm:gap-x-4 lg:gap-x-5 gap-y-11 pt-8"
             >
               {filteredCatalog.map((product, idx) => {
                 const liked = isWishlisted(product.slug);
@@ -328,7 +333,7 @@ export function StorePage() {
                   <LiquidCard
                     key={product.slug}
                     flipId={product.slug}
-                    className="relative overflow-visible bg-white rounded-[22px] border border-[#ECECEC] hover:border-[#DCD2D4] transition-colors px-3.5 pb-4 pt-2 flex flex-col justify-between gap-2"
+                    className="relative overflow-visible bg-white rounded-[20px] sm:rounded-[22px] border border-[#ECECEC] hover:border-[#DCD2D4] transition-colors px-2.5 sm:px-3.5 pb-3 sm:pb-4 pt-2 flex flex-col justify-between gap-2"
                   >
                     <HeartButton
                       liked={liked}
@@ -375,10 +380,11 @@ export function StorePage() {
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-[15px] font-semibold text-[#9E142C] tabular-nums">
-                        ${product.basePrice}
+                      <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#9E142C] tabular-nums whitespace-nowrap">
+                        {formatNaira(product.basePrice)}
                       </span>
                       <LiquidCartButton
+                        count={getProductBagCount(product.slug)}
                         onAdd={() => addToCart(product, 'L')}
                         ariaLabel={`Add ${product.name} to bag`}
                       />

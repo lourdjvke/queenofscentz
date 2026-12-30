@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { PerfumeProduct } from '../data/perfumes';
+import { getPerfumeBySlug, type PerfumeProduct } from '../data/perfumes';
 
 export interface CartItem {
   slug: string;
@@ -47,10 +47,23 @@ function readStorage<T>(key: string, fallback: T): T {
   }
 }
 
+function hydrateCart(): CartItem[] {
+  const stored = readStorage<CartItem[]>(CART_KEY, []);
+  return stored.map((item) => {
+    const product = getPerfumeBySlug(item.slug);
+    const size =
+      product.sizes.find((s) => s.label === item.sizeLabel) ??
+      product.sizes[2] ??
+      product.sizes[0];
+    if (item.unitPrice !== size.price) {
+      return { ...item, unitPrice: size.price, volume: size.volume };
+    }
+    return item;
+  });
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>(() =>
-    readStorage<CartItem[]>(CART_KEY, []),
-  );
+  const [cart, setCart] = useState<CartItem[]>(hydrateCart);
   const [wishlist, setWishlist] = useState<string[]>(() =>
     readStorage<string[]>(WISHLIST_KEY, [
       'yours-truly',

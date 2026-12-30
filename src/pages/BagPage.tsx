@@ -6,7 +6,7 @@ import { Reveal } from '../components/Reveal';
 import { StoreTopBar } from '../components/StoreChrome';
 import { WebGLRippleOverlay } from '../components/WebGLRippleOverlay';
 import { useStore } from '../context/StoreContext';
-import { getPerfumeBySlug } from '../data/perfumes';
+import { formatNaira, getPerfumeBySlug } from '../data/perfumes';
 
 type CheckoutStep = 'bag' | 'fulfillment' | 'done';
 type FulfillmentMethod = 'pickup' | 'delivery';
@@ -30,8 +30,8 @@ export function BagPage() {
     email: '',
   });
 
-  const totalDiscount = cartSubtotal >= 250 ? 50 : 0;
-  const deliveryFee = method === 'delivery' ? 12 : 0;
+  const totalDiscount = cartSubtotal >= 45000 ? 5000 : 0;
+  const deliveryFee = method === 'delivery' ? 2500 : 0;
   const totalBill = Math.max(0, cartSubtotal - totalDiscount + (step === 'fulfillment' ? deliveryFee : 0));
 
   const handlePlaceOrder = (e: React.FormEvent<HTMLFormElement>) => {
@@ -81,7 +81,7 @@ export function BagPage() {
           </h1>
 
           <p className="mt-3 text-[15px] text-[#666666] max-w-sm leading-relaxed">
-            {orderSummary.name}, your {orderSummary.method} order (${orderSummary.total}) is confirmed and being prepared with a complimentary gift.
+            {orderSummary.name}, your {orderSummary.method} order ({formatNaira(orderSummary.total)}) is confirmed and being prepared with a complimentary gift.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center gap-3 w-full max-w-xs sm:max-w-none justify-center">
@@ -113,7 +113,7 @@ export function BagPage() {
           </div>
         </div>
       ) : (
-        <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-32">
+        <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-28 lg:pb-12 lg:pl-[224px]">
 
       <StoreTopBar
         title={step === 'fulfillment' ? 'Details' : 'Checkout'}
@@ -135,7 +135,7 @@ export function BagPage() {
         }
       />
 
-      <main className="w-full max-w-[760px] mx-auto px-5 sm:px-8 pt-2 flex flex-col gap-5">
+      <main className="w-full max-w-[780px] mx-auto px-3 sm:px-5 lg:px-8 pt-2 flex flex-col gap-5">
         {step === 'bag' ? (
           <div key="step-bag" className="page-liquid-enter flex flex-col gap-5">
             {!bannerDismissed && (
@@ -248,8 +248,8 @@ export function BagPage() {
                                 </button>
                               </div>
 
-                              <span className="text-[16px] font-bold text-[#9E142C] tabular-nums whitespace-nowrap">
-                                ${item.unitPrice * item.quantity}
+                              <span className="text-[13.5px] sm:text-[14px] font-semibold text-[#9E142C] tabular-nums whitespace-nowrap">
+                                {formatNaira(item.unitPrice * item.quantity)}
                               </span>
                             </div>
                           </div>
@@ -271,26 +271,26 @@ export function BagPage() {
                       onClick={() => setStep('fulfillment')}
                       className="spring-press w-full h-13 rounded-full bg-[#9E142C] text-white text-[15px] font-semibold tabular-nums hover:bg-[#831024]"
                     >
-                      Total Bill - ${totalBill}
+                      Total Bill - {formatNaira(totalBill)}
                     </button>
 
                     <div className="flex flex-col gap-2 text-[13px]">
                       <div className="flex items-center justify-between text-[#5E5E5E]">
                         <span>Subtotal</span>
                         <span className="font-medium text-[#161616] tabular-nums">
-                          ${cartSubtotal}
+                          {formatNaira(cartSubtotal)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-[#5E5E5E]">
                         <span>Total discount</span>
                         <span className="font-semibold text-[#9E142C] tabular-nums">
-                          -${totalDiscount}
+                          -{formatNaira(totalDiscount)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-[#5E5E5E]">
                         <span>Shipping</span>
                         <span className="font-medium text-[#161616]">
-                          Free pickup · $12 delivery
+                          Free pickup · {formatNaira(2500)} delivery
                         </span>
                       </div>
                     </div>
@@ -315,7 +315,7 @@ export function BagPage() {
                   transform:
                     method === 'pickup' ? 'translateX(0%)' : 'translateX(100%)',
                   transition:
-                    'transform 400ms cubic-bezier(0.22, 1.44, 0.36, 1)',
+                    'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               />
               {(['pickup', 'delivery'] as FulfillmentMethod[]).map((m) => (
@@ -373,10 +373,10 @@ export function BagPage() {
 
             <div className="flex items-center justify-between text-[14px] pt-1 border-t border-[#F0F0F0]">
               <span className="text-[#666666]">
-                Total ({method === 'pickup' ? 'Free pickup' : '+$12 delivery'})
+                Total ({method === 'pickup' ? 'Free pickup' : `+${formatNaira(2500)} delivery`})
               </span>
-              <span className="text-[18px] font-bold text-[#161616] tabular-nums">
-                ${totalBill}
+              <span className="text-[16px] font-bold text-[#161616] tabular-nums">
+                {formatNaira(totalBill)}
               </span>
             </div>
 

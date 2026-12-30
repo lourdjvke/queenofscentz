@@ -143,3 +143,7 @@ export const PERFUME_CATALOG: PerfumeProduct[] = catalogJson.products.map(
 export function getPerfumeBySlug(slug?: string): PerfumeProduct {
   return PERFUME_CATALOG.find((p) => p.slug === slug) ?? PERFUME_CATALOG[0];
 }
+
+export function formatNaira(amount: number): string {
+  return `₦${Math.round(amount).toLocaleString('en-NG')}`;
+}

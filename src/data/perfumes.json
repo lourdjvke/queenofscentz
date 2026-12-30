@@ -20,7 +20,7 @@
       "subtitle": "Signature Extrait",
       "category": "Luxury",
       "bottleShape": "faceted-glb",
-      "basePrice": 321,
+      "basePrice": 32000,
       "concentration": "Extrait de Parfum",
       "tagline": "Velvet Damascus rose in crimson lacquered crystal",
       "description": "Hand-faceted ruby lacquered crystal crowned with a sleek obsidian stopper and brushed rose-gold collar.",
@@ -31,11 +31,11 @@
         "base": ["Cashmere Wood", "White Musk", "Soft Amber"]
       },
       "sizes": [
-        { "label": "S", "volume": "30 ml", "price": 185, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
-        { "label": "M", "volume": "50 ml", "price": 245, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
-        { "label": "L", "volume": "100 ml", "price": 321, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
-        { "label": "XL", "volume": "150 ml", "price": 420, "scaleX": 1.16, "scaleY": 1.08, "scaleZ": 1.16 },
-        { "label": "XXL", "volume": "200 ml", "price": 510, "scaleX": 1.28, "scaleY": 1.15, "scaleZ": 1.28 }
+        { "label": "S", "volume": "30 ml", "price": 18500, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 24500, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 32000, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 42000, "scaleX": 1.16, "scaleY": 1.08, "scaleZ": 1.16 },
+        { "label": "XXL", "volume": "200 ml", "price": 51000, "scaleX": 1.28, "scaleY": 1.15, "scaleZ": 1.28 }
       ],
       "finish": {
         "glassColor": "#8a0f25",
@@ -73,7 +73,7 @@
       "subtitle": "Perfume",
       "category": "Unisex",
       "bottleShape": "monolith",
-      "basePrice": 321,
+      "basePrice": 34000,
       "concentration": "Extrait de Parfum",
       "tagline": "Pure matte-black monolith with smoked oud and cedar",
       "description": "Architectural pure matte-black vessel with zero sheen, rounded shoulders, and a heavy obsidian cap.",
@@ -83,11 +83,11 @@
         "base": ["Dry Cedar", "Amber Resin", "Vetiver"]
       },
       "sizes": [
-        { "label": "S", "volume": "30 ml", "price": 195, "scaleX": 0.78, "scaleY": 0.82, "scaleZ": 0.78 },
-        { "label": "M", "volume": "50 ml", "price": 255, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
-        { "label": "L", "volume": "100 ml", "price": 321, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
-        { "label": "XL", "volume": "150 ml", "price": 410, "scaleX": 1.22, "scaleY": 1.12, "scaleZ": 1.20 },
-        { "label": "XXL", "volume": "200 ml", "price": 495, "scaleX": 1.36, "scaleY": 1.20, "scaleZ": 1.32 }
+        { "label": "S", "volume": "30 ml", "price": 19500, "scaleX": 0.78, "scaleY": 0.82, "scaleZ": 0.78 },
+        { "label": "M", "volume": "50 ml", "price": 26000, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 34000, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 43500, "scaleX": 1.22, "scaleY": 1.12, "scaleZ": 1.20 },
+        { "label": "XXL", "volume": "200 ml", "price": 52000, "scaleX": 1.36, "scaleY": 1.20, "scaleZ": 1.32 }
       ],
       "finish": {
         "matte": true,
@@ -126,7 +126,7 @@
       "subtitle": "Gothic Collector Edition",
       "category": "Gothic",
       "bottleShape": "morticia",
-      "basePrice": 395,
+      "basePrice": 38000,
       "concentration": "Parfum Noir",
       "tagline": "Black velvet rose, cold absinthe, and thorny stem",
       "description": "Corseted pure obsidian flacon wrapped in antique-silver rose thorns with a cathedral spire stopper and blood-ruby jewel.",
@@ -136,11 +136,11 @@
         "base": ["Smoked Myrrh", "Dark Patchouli", "Damp Loam"]
       },
       "sizes": [
-        { "label": "S", "volume": "30 ml", "price": 225, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
-        { "label": "M", "volume": "50 ml", "price": 310, "scaleX": 0.92, "scaleY": 0.95, "scaleZ": 0.92 },
-        { "label": "L", "volume": "100 ml", "price": 395, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
-        { "label": "XL", "volume": "150 ml", "price": 520, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
-        { "label": "XXL", "volume": "200 ml", "price": 640, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.30 }
+        { "label": "S", "volume": "30 ml", "price": 22000, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 30000, "scaleX": 0.92, "scaleY": 0.95, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 38000, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 49000, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
+        { "label": "XXL", "volume": "200 ml", "price": 59000, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.30 }
       ],
       "finish": {
         "matte": true,
@@ -179,7 +179,7 @@
       "subtitle": "Oriental Reserve",
       "category": "Oriental",
       "bottleShape": "amphora",
-      "basePrice": 233,
+      "basePrice": 24000,
       "concentration": "Eau de Parfum",
       "tagline": "Molten bronze amber kissed with vanilla bean",
       "description": "Sculpted deep bronze-amber lacquered amphora crowned with brushed champagne brass.",
@@ -189,11 +189,11 @@
         "base": ["Vanilla Pod", "Tonka Bean", "Sandalwood"]
       },
       "sizes": [
-        { "label": "S", "volume": "30 ml", "price": 145, "scaleX": 0.82, "scaleY": 0.84, "scaleZ": 0.82 },
-        { "label": "M", "volume": "50 ml", "price": 189, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
-        { "label": "L", "volume": "100 ml", "price": 233, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
-        { "label": "XL", "volume": "150 ml", "price": 310, "scaleX": 1.18, "scaleY": 1.09, "scaleZ": 1.16 },
-        { "label": "XXL", "volume": "200 ml", "price": 380, "scaleX": 1.30, "scaleY": 1.16, "scaleZ": 1.26 }
+        { "label": "S", "volume": "30 ml", "price": 14500, "scaleX": 0.82, "scaleY": 0.84, "scaleZ": 0.82 },
+        { "label": "M", "volume": "50 ml", "price": 19000, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 24000, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 31000, "scaleX": 1.18, "scaleY": 1.09, "scaleZ": 1.16 },
+        { "label": "XXL", "volume": "200 ml", "price": 38000, "scaleX": 1.30, "scaleY": 1.16, "scaleZ": 1.26 }
       ],
       "finish": {
         "glassColor": "#6f3b16",
@@ -231,7 +231,7 @@
       "subtitle": "Riviera Collection",
       "category": "Citrus",
       "bottleShape": "minimal-cylinder",
-      "basePrice": 121,
+      "basePrice": 16500,
       "concentration": "Eau de Parfum",
       "tagline": "Luminous Calabrian citrus over crisp porcelain",
       "description": "Minimalist opaque alabaster-porcelain heavy cylinder with brushed steel hardware and a matte-black dome cap.",
@@ -241,11 +241,11 @@
         "base": ["Clean Musk", "Cedarwood", "Ambrette"]
       },
       "sizes": [
-        { "label": "S", "volume": "30 ml", "price": 89, "scaleX": 0.80, "scaleY": 0.82, "scaleZ": 0.80 },
-        { "label": "M", "volume": "50 ml", "price": 105, "scaleX": 0.92, "scaleY": 0.93, "scaleZ": 0.92 },
-        { "label": "L", "volume": "100 ml", "price": 121, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
-        { "label": "XL", "volume": "150 ml", "price": 165, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
-        { "label": "XXL", "volume": "200 ml", "price": 210, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.32 }
+        { "label": "S", "volume": "30 ml", "price": 11000, "scaleX": 0.80, "scaleY": 0.82, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 13500, "scaleX": 0.92, "scaleY": 0.93, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 16500, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 22000, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
+        { "label": "XXL", "volume": "200 ml", "price": 27500, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.32 }
       ],
       "finish": {
         "glassColor": "#ebe8e2",
@@ -283,7 +283,7 @@
       "subtitle": "Floral Collection",
       "category": "Floral",
       "bottleShape": "teardrop",
-      "basePrice": 220,
+      "basePrice": 22500,
       "concentration": "Eau de Parfum",
       "tagline": "Sheer silk peony in bold rose-ceramic lacquer",
       "description": "Sculpted teardrop vessel finished in opaque satin blush lacquer with a rose-gold collar bow and dark pearl stopper.",
@@ -293,11 +293,11 @@
         "base": ["Skin Musk", "Blonde Woods", "Heliotrope"]
       },
       "sizes": [
-        { "label": "S", "volume": "30 ml", "price": 135, "scaleX": 0.80, "scaleY": 0.83, "scaleZ": 0.80 },
-        { "label": "M", "volume": "50 ml", "price": 175, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
-        { "label": "L", "volume": "100 ml", "price": 220, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
-        { "label": "XL", "volume": "150 ml", "price": 290, "scaleX": 1.18, "scaleY": 1.08, "scaleZ": 1.18 },
-        { "label": "XXL", "volume": "200 ml", "price": 350, "scaleX": 1.30, "scaleY": 1.15, "scaleZ": 1.30 }
+        { "label": "S", "volume": "30 ml", "price": 14000, "scaleX": 0.80, "scaleY": 0.83, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 18000, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 22500, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 29500, "scaleX": 1.18, "scaleY": 1.08, "scaleZ": 1.18 },
+        { "label": "XXL", "volume": "200 ml", "price": 36000, "scaleX": 1.30, "scaleY": 1.15, "scaleZ": 1.30 }
       ],
       "finish": {
         "glassColor": "#c88898",
@@ -335,7 +335,7 @@
       "subtitle": "Architectural Series",
       "category": "Oriental",
       "bottleShape": "octagon",
-      "basePrice": 233,
+      "basePrice": 26000,
       "concentration": "Eau de Parfum",
       "tagline": "Atlas cedar and smoked vetiver in deep emerald lacquer",
       "description": "Cut-glass octagonal vessel finished in bold matte-satin forest emerald lacquer with gunmetal hardware.",
@@ -345,11 +345,11 @@
         "base": ["Haitian Vetiver", "Guaiac Wood", "Oakmoss"]
       },
       "sizes": [
-        { "label": "S", "volume": "30 ml", "price": 145, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
-        { "label": "M", "volume": "50 ml", "price": 190, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
-        { "label": "L", "volume": "100 ml", "price": 233, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
-        { "label": "XL", "volume": "150 ml", "price": 310, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
-        { "label": "XXL", "volume": "200 ml", "price": 385, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.32 }
+        { "label": "S", "volume": "30 ml", "price": 16000, "scaleX": 0.80, "scaleY": 0.84, "scaleZ": 0.80 },
+        { "label": "M", "volume": "50 ml", "price": 21000, "scaleX": 0.92, "scaleY": 0.94, "scaleZ": 0.92 },
+        { "label": "L", "volume": "100 ml", "price": 26000, "scaleX": 1.00, "scaleY": 1.00, "scaleZ": 1.00 },
+        { "label": "XL", "volume": "150 ml", "price": 33500, "scaleX": 1.18, "scaleY": 1.10, "scaleZ": 1.18 },
+        { "label": "XXL", "volume": "200 ml", "price": 41000, "scaleX": 1.32, "scaleY": 1.18, "scaleZ": 1.32 }
       ],
       "finish": {
         "matte": true,

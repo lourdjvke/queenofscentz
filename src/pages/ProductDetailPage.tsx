@@ -7,7 +7,7 @@ import {
 } from '../components/PerfumeOverlayCanvas';
 import { StoreTopBar } from '../components/StoreChrome';
 import { useStore } from '../context/StoreContext';
-import { getPerfumeBySlug } from '../data/perfumes';
+import { formatNaira, getPerfumeBySlug } from '../data/perfumes';
 import { DEFAULT_CONFIG, type SimulationConfig } from '../physics/types';
 
 const ZOOM_MIN = 0.52;
@@ -163,9 +163,9 @@ export function ProductDetailPage() {
             </div>
 
             <div className="flex items-center justify-between pt-0.5">
-              <span className="text-[14px] text-white/90">Price</span>
-              <span className="text-[18px] font-semibold tabular-nums">
-                ${selectedSize.price}
+              <span className="text-[13px] text-white/90">Price</span>
+              <span className="text-[15.5px] font-semibold tabular-nums">
+                {formatNaira(selectedSize.price)}
               </span>
             </div>
 
@@ -178,7 +178,7 @@ export function ProductDetailPage() {
                   width: `calc((100% - ${gapPx}px) / ${count})`,
                   transform: `translateX(${selectedIdx * 100}%) scaleX(${stretch})`,
                   transition:
-                    'transform 420ms cubic-bezier(0.22, 1.48, 0.36, 1)',
+                    'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
                   transformOrigin: 'center center',
                 }}
               />

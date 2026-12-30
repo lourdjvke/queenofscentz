@@ -15,6 +15,7 @@ import { useStore } from '../context/StoreContext';
 import {
   PERFUME_CATALOG,
   POPULAR_SEARCHES,
+  formatNaira,
   type ScentCategory,
 } from '../data/perfumes';
 import { useFlipGrid } from '../hooks/useFlipGrid';
@@ -29,8 +30,11 @@ export function SearchPage() {
     CATALOG_PRICE_MAX,
   ]);
   const [sortBy, setSortBy] = useState<CatalogSort>('featured');
-  const { addToCart, toggleWishlist, isWishlisted, cartCount, bagPulseAt } =
+  const { cart, addToCart, toggleWishlist, isWishlisted, cartCount, bagPulseAt } =
     useStore();
+
+  const getProductBagCount = (slug: string) =>
+    cart.reduce((sum, item) => (item.slug === slug ? sum + item.quantity : sum), 0);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -77,16 +81,16 @@ export function SearchPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-32">
-      <header className="w-full max-w-[920px] mx-auto px-5 sm:px-8 pt-6 pb-4 flex items-center justify-between gap-4">
-        <h1 className="text-[22px] font-semibold tracking-tight text-[#161616]">
+    <div className="min-h-screen bg-[#F8F8F8] text-[#161616] pb-28 lg:pb-12 lg:pl-[224px]">
+      <header className="w-full max-w-[1000px] mx-auto px-3 sm:px-5 lg:px-8 pt-5 pb-3.5 flex items-center justify-between gap-4">
+        <h1 className="text-[21px] sm:text-[22px] font-semibold tracking-tight text-[#161616]">
           Search
         </h1>
         <Link
           to="/bag"
           data-bag-target="true"
           aria-label={`Shopping bag, ${cartCount} items`}
-          className="spring-press relative w-10 h-10 rounded-full bg-white border border-[#ECECEC] inline-flex items-center justify-center shrink-0"
+          className="spring-press lg:hidden relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#ECECEC] inline-flex items-center justify-center shrink-0"
         >
           <span
             key={bagPulseAt}
@@ -105,7 +109,7 @@ export function SearchPage() {
         </Link>
       </header>
 
-      <main className="w-full max-w-[920px] mx-auto px-5 sm:px-8 flex flex-col gap-6">
+      <main className="w-full max-w-[1000px] mx-auto px-3 sm:px-5 lg:px-8 flex flex-col gap-5 sm:gap-6">
         <div className="w-full h-13 pl-2 pr-4 rounded-full bg-white border border-[#EBEBEB] flex items-center gap-3 focus-within:border-[#9E142C] transition-colors">
           <span className="w-9 h-9 rounded-full bg-[#9E142C] text-white inline-flex items-center justify-center shrink-0">
             <Search className="w-4 h-4" strokeWidth={2} />
@@ -183,7 +187,7 @@ export function SearchPage() {
           ) : (
             <div
               ref={gridRef}
-              className="grid grid-cols-2 sm:grid-cols-3 gap-x-3.5 sm:gap-x-4 gap-y-11 pt-8"
+              className="grid grid-cols-2 md:grid-cols-3 gap-x-2.5 sm:gap-x-4 gap-y-11 pt-8"
             >
               {matches.map((product, idx) => {
                 const liked = isWishlisted(product.slug);
@@ -192,7 +196,7 @@ export function SearchPage() {
                   <LiquidCard
                     key={product.slug}
                     flipId={product.slug}
-                    className="relative overflow-visible bg-white rounded-[22px] border border-[#ECECEC] hover:border-[#DCD2D4] transition-colors px-3.5 pb-4 pt-2 flex flex-col justify-between gap-2"
+                    className="relative overflow-visible bg-white rounded-[20px] sm:rounded-[22px] border border-[#ECECEC] hover:border-[#DCD2D4] transition-colors px-2.5 sm:px-3.5 pb-3 sm:pb-4 pt-2 flex flex-col justify-between gap-2"
                   >
                     <HeartButton
                       liked={liked}
@@ -235,10 +239,11 @@ export function SearchPage() {
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <span className="text-[14px] font-semibold text-[#9E142C] tabular-nums">
-                        ${product.basePrice}
+                      <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#9E142C] tabular-nums whitespace-nowrap">
+                        {formatNaira(product.basePrice)}
                       </span>
                       <LiquidCartButton
+                        count={getProductBagCount(product.slug)}
                         onAdd={() => addToCart(product, 'L')}
                         ariaLabel={`Add ${product.name} to bag`}
                       />

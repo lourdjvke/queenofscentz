@@ -6,7 +6,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom';
-import { FloatingStoreDock } from './components/StoreChrome';
+import { DesktopSideNav, FloatingStoreDock } from './components/StoreChrome';
 import { StoreProvider } from './context/StoreContext';
 import { BagPage } from './pages/BagPage';
 import { EntrancePage } from './pages/EntrancePage';
@@ -52,7 +52,8 @@ export default function App() {
       <StoreProvider>
         <ScrollToTop />
         <AnimatedRoutes />
-        {/* Mounted outside animated route wrappers so position:fixed ALWAYS stays pinned to the viewport bottom */}
+        {/* Mounted outside animated route wrappers so fixed nav stays viewport-locked on all breakpoints */}
+        <DesktopSideNav />
         <FloatingStoreDock />
       </StoreProvider>
     </BrowserRouter>

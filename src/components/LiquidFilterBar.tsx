@@ -7,7 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { ArrowUpDown, RotateCcw, SlidersHorizontal } from 'lucide-react';
-import { PERFUME_CATEGORIES, type ScentCategory } from '../data/perfumes';
+import { PERFUME_CATEGORIES, formatNaira, type ScentCategory } from '../data/perfumes';
 
 export type CatalogSort = 'featured' | 'price-asc' | 'price-desc' | 'name-asc';
 
@@ -17,14 +17,14 @@ export interface PricePreset {
   range: [number, number];
 }
 
-export const CATALOG_PRICE_MIN = 100;
-export const CATALOG_PRICE_MAX = 420;
+export const CATALOG_PRICE_MIN = 15000;
+export const CATALOG_PRICE_MAX = 40000;
 
 export const PRICE_PRESETS: PricePreset[] = [
   { id: 'all', label: 'Any price', range: [CATALOG_PRICE_MIN, CATALOG_PRICE_MAX] },
-  { id: 'under-200', label: 'Under $200', range: [CATALOG_PRICE_MIN, 200] },
-  { id: '200-325', label: '$200–$325', range: [200, 325] },
-  { id: '325-plus', label: '$325+', range: [325, CATALOG_PRICE_MAX] },
+  { id: 'under-20k', label: 'Under ₦20k', range: [CATALOG_PRICE_MIN, 20000] },
+  { id: '20k-30k', label: '₦20k–₦30k', range: [20000, 30000] },
+  { id: '30k-plus', label: '₦30k+', range: [30000, CATALOG_PRICE_MAX] },
 ];
 
 const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
@@ -113,6 +113,7 @@ function LiquidGooTabs<T extends string>({
   };
 
   useLayoutEffect(() => {
+    measure();
     const raf = window.requestAnimationFrame(measure);
     const t1 = window.setTimeout(measure, 120);
     return () => {
@@ -185,14 +186,14 @@ function LiquidGooTabs<T extends string>({
               opacity: showPill ? 1 : 0,
             }}
           >
-            {/* Leading liquid capsule */}
+            {/* Leading liquid capsule (non-elastic viscous flow) */}
             <span
               className={`absolute top-1 bottom-1 rounded-full ${fillClass}`}
               style={{
                 left: `${pill.left}px`,
                 width: `${pill.width}px`,
                 transition: animate
-                  ? 'left 380ms cubic-bezier(0.22, 1.32, 0.36, 1), width 350ms cubic-bezier(0.22, 1.24, 0.36, 1)'
+                  ? 'left 340ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1)'
                   : 'none',
               }}
             />
@@ -203,7 +204,7 @@ function LiquidGooTabs<T extends string>({
                 left: `${trail.left + 4}px`,
                 width: `${Math.max(20, trail.width - 8)}px`,
                 transition: animate
-                  ? 'left 540ms cubic-bezier(0.18, 0.88, 0.32, 1.18), width 470ms cubic-bezier(0.22, 1.1, 0.36, 1)'
+                  ? 'left 480ms cubic-bezier(0.18, 0.9, 0.28, 1), width 420ms cubic-bezier(0.22, 1, 0.36, 1)'
                   : 'none',
               }}
             />
@@ -212,6 +213,7 @@ function LiquidGooTabs<T extends string>({
 
         {items.map((item, idx) => {
           const active = idx === activeIdx;
+          const fallbackBg = active && !showPill ? fillClass : '';
           return (
             <button
               key={item.value}
@@ -225,8 +227,8 @@ function LiquidGooTabs<T extends string>({
               className={`relative z-10 rounded-full whitespace-nowrap shrink-0 font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E142C] ${
                 dense
                   ? 'px-3.5 py-1.5 text-[12px]'
-                  : 'px-4 py-2 text-[13px]'
-              } ${active ? 'text-white' : 'text-[#555555] hover:text-[#161616]'}`}
+                  : 'px-3.5 sm:px-4 py-1.5 sm:py-2 text-[12.5px] sm:text-[13px]'
+              } ${active ? `text-white ${fallbackBg}` : 'text-[#555555] hover:text-[#161616]'}`}
             >
               {item.label}
             </button>
@@ -257,8 +259,8 @@ function LiquidPriceSlider({
   const [tilt, setTilt] = useState(0);
   const lastClientXRef = useRef<number | null>(null);
 
-  const stepSize = 5;
-  const minGap = 25;
+  const stepSize = 500;
+  const minGap = 2500;
 
   const valueFromClientX = (clientX: number) => {
     const track = trackRef.current;
@@ -321,13 +323,13 @@ function LiquidPriceSlider({
         {/* Flat track rail */}
         <div className="w-full h-1.5 rounded-full bg-[#E8E8E8]" />
 
-        {/* Elastic active crimson track bar */}
+        {/* Smooth active crimson track bar */}
         <div
           className="absolute h-1.5 rounded-full bg-[#9E142C]"
           style={{
             left: `${pctMin}%`,
             width: `${Math.max(0, pctMax - pctMin)}%`,
-            transition: dragging ? 'none' : 'left 260ms cubic-bezier(0.22, 1.3, 0.36, 1), width 260ms cubic-bezier(0.22, 1.3, 0.36, 1)',
+            transition: dragging ? 'none' : 'left 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         />
 
@@ -346,15 +348,15 @@ function LiquidPriceSlider({
           }}
           style={{
             left: `${pctMin}%`,
-            transition: dragging === 'min' ? 'none' : 'left 260ms cubic-bezier(0.22, 1.3, 0.36, 1)',
+            transition: dragging === 'min' ? 'none' : 'left 240ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
           className="absolute -translate-x-1/2 w-6 h-6 rounded-full bg-white border-[2.5px] border-[#9E142C] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E142C] cursor-grab active:cursor-grabbing"
         >
           <span
             className="w-2 h-2 rounded-full bg-[#9E142C]"
             style={{
-              transform: dragging === 'min' ? 'scale(1.35)' : 'scale(1)',
-              transition: 'transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1)',
+              transform: dragging === 'min' ? 'scale(1.25)' : 'scale(1)',
+              transition: 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           />
           <span
@@ -362,13 +364,13 @@ function LiquidPriceSlider({
             className="pointer-events-none absolute -top-8 px-2 py-0.5 rounded-full bg-[#9E142C] text-white text-[10px] font-semibold tabular-nums whitespace-nowrap"
             style={{
               opacity: dragging === 'min' ? 1 : 0,
-              transform: `translateY(${dragging === 'min' ? '0px' : '6px'}) scale(${dragging === 'min' ? 1.04 : 0.8}) rotate(${dragging === 'min' ? tilt : 0}deg)`,
+              transform: `translateY(${dragging === 'min' ? '0px' : '6px'}) scale(${dragging === 'min' ? 1.02 : 0.85}) rotate(${dragging === 'min' ? tilt : 0}deg)`,
               transition: dragging === 'min'
                 ? 'opacity 120ms ease, transform 90ms ease-out'
-                : 'opacity 160ms ease, transform 220ms cubic-bezier(0.22, 1.3, 0.36, 1)',
+                : 'opacity 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-            ${value[0]}
+            {formatNaira(value[0])}
           </span>
         </button>
 
@@ -387,15 +389,15 @@ function LiquidPriceSlider({
           }}
           style={{
             left: `${pctMax}%`,
-            transition: dragging === 'max' ? 'none' : 'left 260ms cubic-bezier(0.22, 1.3, 0.36, 1)',
+            transition: dragging === 'max' ? 'none' : 'left 240ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
           className="absolute -translate-x-1/2 w-6 h-6 rounded-full bg-white border-[2.5px] border-[#9E142C] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9E142C] cursor-grab active:cursor-grabbing"
         >
           <span
             className="w-2 h-2 rounded-full bg-[#9E142C]"
             style={{
-              transform: dragging === 'max' ? 'scale(1.35)' : 'scale(1)',
-              transition: 'transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1)',
+              transform: dragging === 'max' ? 'scale(1.25)' : 'scale(1)',
+              transition: 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           />
           <span
@@ -403,23 +405,23 @@ function LiquidPriceSlider({
             className="pointer-events-none absolute -top-8 px-2 py-0.5 rounded-full bg-[#9E142C] text-white text-[10px] font-semibold tabular-nums whitespace-nowrap"
             style={{
               opacity: dragging === 'max' ? 1 : 0,
-              transform: `translateY(${dragging === 'max' ? '0px' : '6px'}) scale(${dragging === 'max' ? 1.04 : 0.8}) rotate(${dragging === 'max' ? tilt : 0}deg)`,
+              transform: `translateY(${dragging === 'max' ? '0px' : '6px'}) scale(${dragging === 'max' ? 1.02 : 0.85}) rotate(${dragging === 'max' ? tilt : 0}deg)`,
               transition: dragging === 'max'
                 ? 'opacity 120ms ease, transform 90ms ease-out'
-                : 'opacity 160ms ease, transform 220ms cubic-bezier(0.22, 1.3, 0.36, 1)',
+                : 'opacity 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
-            ${value[1]}
+            {formatNaira(value[1])}
           </span>
         </button>
       </div>
 
       <div className="flex items-center justify-between text-[11px] font-medium text-[#707070] tabular-nums mt-0.5">
-        <span>${min}</span>
+        <span>{formatNaira(min)}</span>
         <span className="text-[#161616] font-semibold">
-          ${value[0]} – ${value[1]}
+          {formatNaira(value[0])} – {formatNaira(value[1])}
         </span>
-        <span>${max}</span>
+        <span>{formatNaira(max)}</span>
       </div>
     </div>
   );
@@ -482,7 +484,7 @@ export function LiquidFilterBar({
             <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={2} />
             <span className="tabular-nums">
               {isPriceFiltered
-                ? `$${priceRange[0]}–$${priceRange[1]}`
+                ? `${formatNaira(priceRange[0])}–${formatNaira(priceRange[1])}`
                 : 'Price & Sort'}
             </span>
           </button>
@@ -502,7 +504,7 @@ export function LiquidFilterBar({
 
       {/* Smooth liquid accordion panel for Price range presets, dual-thumb slider & sort */}
       <div
-        className="grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.22,1.25,0.36,1)]"
+        className="grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           gridTemplateRows: priceOpen ? '1fr' : '0fr',
           opacity: priceOpen ? 1 : 0,
@@ -578,7 +580,7 @@ export function LiquidFilterBar({
             <>
               <span aria-hidden="true">·</span>
               <span className="text-[#161616] font-medium">
-                ${priceRange[0]}–${priceRange[1]}
+                {formatNaira(priceRange[0])}–{formatNaira(priceRange[1])}
               </span>
             </>
           )}
